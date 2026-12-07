@@ -80,7 +80,8 @@ let package = Package(
         .library(name: "OCCTSwiftCADKit", targets: ["OCCTSwiftCADKit"]),
     ],
     dependencies: [
-        // from: "4.0.0", the first stable 4.x. A range with no pre-release bound never resolves a
+        // ≥4.0.1: the kernel downloads of earlier releases were deleted (OCCTSwift#3577).
+        // 4.0.0 was the first stable 4.x. A range with no pre-release bound never resolves a
         // pre-release, and the kernel assets now live on non-semver tags (kernel-8.0.2-c1), so the
         // exact pin that stood here (it existed because the v4.0.0-kernel.N tags sorted above every
         // beta, so `from: "4.0.0-beta.6"` silently resolved to the newest kernel tag) is no longer
@@ -99,7 +100,7 @@ let package = Package(
         // Shape.split(atPlane:normal:) now cuts a shape that lies far from the plane's point
         // (OCCTSwift#3559), which the cap's own copy of it did not, so the cap calls
         // Shape.splitWithFullHistory(atPlane:normal:) instead.
-        .package(url: "https://github.com/SecondMouseAU/OCCTSwift.git", from: "4.0.0"),
+        .package(url: "https://github.com/SecondMouseAU/OCCTSwift.git", from: "4.0.1"),
         // >=1.2.0: fixes a Swift 6 concurrency crash where unannotated MTLCommandBufferHandler
         // closures inherited @MainActor on Xcode 16.4, giving a SIGTRAP after every test reported
         // green. Real-GPU/Xcode-16.4 only, and masked locally by Xcode 26.x's NS_SWIFT_SENDABLE.
