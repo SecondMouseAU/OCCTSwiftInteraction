@@ -22,7 +22,8 @@ timestamp: 2026-11-25
   [OCCTSwiftViewport](https://github.com/SecondMouseAU/OCCTSwiftViewport) (Metal renderer and
   `ViewportBody`, >= v1.2.0), and
   [OCCTSwiftIO](https://github.com/SecondMouseAU/OCCTSwiftIO) (headless file I/O). Stable 3.0.0
-  and `main` take OCCTSwift >= v4.0.0 and OCCTSwiftIO >= v2.0.0; the 2.0.0 line takes OCCTSwift
+  declares OCCTSwift >= v4.0.0 and `main` >= v4.0.1 (the kernel downloads of earlier releases were
+  deleted, SecondMouseAU/OCCTSwift#3577), both with OCCTSwiftIO >= v2.0.0; the 2.0.0 line takes OCCTSwift
   >= v3.0.0 and OCCTSwiftIO >= v1.8.0. `Package.swift` has the requirements.
 - **Feeds:** OCCTSwiftUX, OCCTMCP, OCCTSwiftScripts, OCCTParts, PadCAM, OCCTDesignLoop, OCCTStudio.
 - The two kernels below stay decoupled because the bridge lives here: OCCTSwiftViewport carries no
@@ -67,7 +68,7 @@ See [`references/`](references/index.md).
 - Versions: `0.1.0` and `0.2.0`, then a stable line starting at `2.0.0` rather than `1.0.0`
   ([#13](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/13)), because the pre-merge
   repositories had already used the `v1.x` numbers. The repo's `CLAUDE.md` has the rules for those
-  inherited version numbers and tags. `2.0.0` is the current stable release; `3.0.0` is in beta, a
+  inherited version numbers and tags. `3.0.0` is the current stable release, a
   major because OCCTSwift 4.0.0 changed the GD&T types `CADLoadResult` exposes (OCCTSwift#996).
   The picking consolidation (ecosystem#43) that once gated `1.0.0` is complete. The three old
   version lines do not continue here.
