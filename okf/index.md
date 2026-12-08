@@ -22,7 +22,8 @@ timestamp: 2026-11-25
   [OCCTSwiftViewport](https://github.com/SecondMouseAU/OCCTSwiftViewport) (Metal renderer and
   `ViewportBody`, >= v1.2.0), and
   [OCCTSwiftIO](https://github.com/SecondMouseAU/OCCTSwiftIO) (headless file I/O). Stable 3.0.0
-  and `main` take OCCTSwift >= v4.0.0 and OCCTSwiftIO >= v2.0.0; the 2.0.0 line takes OCCTSwift
+  declares OCCTSwift >= v4.0.0 and `main` >= v4.0.1 (the kernel downloads of earlier releases were
+  deleted, SecondMouseAU/OCCTSwift#3577), both with OCCTSwiftIO >= v2.0.0; the 2.0.0 line takes OCCTSwift
   >= v3.0.0 and OCCTSwiftIO >= v1.8.0. `Package.swift` has the requirements.
 - **Feeds:** OCCTSwiftUX, OCCTMCP, OCCTSwiftScripts, OCCTParts, PadCAM, OCCTDesignLoop, OCCTStudio.
 - The two kernels below stay decoupled because the bridge lives here: OCCTSwiftViewport carries no
