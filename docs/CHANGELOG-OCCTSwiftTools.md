@@ -4,9 +4,8 @@ Most recent first. The pre-merge repository was free to break before v1.0.0 and 
 
 ## Unreleased
 
-Documentation only, for all three targets: the platform notes and manifest comments no longer
-mention tvOS. The package has declared only iOS and macOS since 2.0.0-rc1, so no declaration or code
-changes.
+Documentation only: the platform notes and manifest comments no longer mention tvOS. The package has
+declared only iOS and macOS since 2.0.0-rc1, so no declaration or code changes.
 
 ## 3.0.0 (2026-11-28)
 

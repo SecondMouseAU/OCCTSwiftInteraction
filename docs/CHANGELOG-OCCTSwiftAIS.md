@@ -9,6 +9,9 @@ Most recent first. Breaking changes and deprecations documented here.
 
 ## Unreleased
 
+Documentation only: the platform notes no longer mention tvOS. The package has declared only iOS and
+macOS since 2.0.0-rc1.
+
 ## 3.0.0 (2026-11-28)
 
 **Stable release of the 3.0.0 line.** Everything in `3.0.0-beta.1` to `3.0.0-beta.8` (entries below) is in it, and it is taken with `from: "3.0.0"`, no longer by naming a pre-release. It requires OCCTSwift 4.0.0 or later and OCCTSwiftIO 2.0.0 or later: `OCCTSwift` moved from `exact: "4.0.0-beta.6"` to `from: "4.0.0"`, and `OCCTSwiftIO` from `from: "2.0.0-beta.4"` to `from: "2.0.0"`. The 2.0.0 line stays on OCCTSwift 3. The entries that follow are the changes since `3.0.0-beta.8`.
