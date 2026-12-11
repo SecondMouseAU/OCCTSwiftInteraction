@@ -25,7 +25,8 @@ timestamp: 2026-11-25
   declares OCCTSwift >= v4.0.0 and `main` >= v4.0.1 (the kernel downloads of earlier releases were
   deleted, SecondMouseAU/OCCTSwift#3577), both with OCCTSwiftIO >= v2.0.0; the 2.0.0 line takes OCCTSwift
   >= v3.0.0 and OCCTSwiftIO >= v1.8.0. `Package.swift` has the requirements.
-- **Feeds:** OCCTSwiftUX, OCCTMCP, OCCTSwiftScripts, OCCTParts, PadCAM, OCCTDesignLoop, OCCTStudio.
+- **Feeds:** OCCTSwiftUX, OCCTMCP, OCCTSwiftScripts, OCCTParts, PadCAM, OCCTStudio, and a private
+  repository.
 - The two kernels below stay decoupled because the bridge lives here: OCCTSwiftViewport carries no
   OCCT dependency at all.
 
@@ -61,9 +62,9 @@ See [`references/`](references/index.md).
 - Platforms are **macOS 15+ and iOS 18+, and only those two**: the floor is the higher of
   OCCTSwift's and OCCTSwiftViewport's, and the set is what the kernel actually ships.
   `OCCT.xcframework` carries exactly three slices (`ios-arm64`, `ios-arm64-simulator`,
-  `macos-arm64`), so nothing links on visionOS or tvOS. The manifest inherited a `visionOS`/`tvOS`
-  claim from the pre-merge Tools and AIS manifests, where it was never true either; dropped in
-  2.0.0-rc1, root cause filed as
+  `macos-arm64`), so nothing links on visionOS. The manifest inherited a `visionOS` claim from the
+  pre-merge Tools and AIS manifests, where it was never true either; dropped in 2.0.0-rc1, root
+  cause filed as
   [OCCTSwift#978](https://github.com/SecondMouseAU/OCCTSwift/issues/978).
 - Versions: `0.1.0` and `0.2.0`, then a stable line starting at `2.0.0` rather than `1.0.0`
   ([#13](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/13)), because the pre-merge

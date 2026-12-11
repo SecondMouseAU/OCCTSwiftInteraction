@@ -164,7 +164,7 @@ Match OCCTSwift's conventions exactly. Cribbed verbatim from that repo's CLAUDE.
 
 - **License**: LGPL 2.1 (same as OCCT itself, with the OCCT_LGPL_EXCEPTION). Copy from OCCTSwift.
 - **swift-tools-version**: 6.1. Language mode: `.v6`.
-- **Platforms**: `.iOS(.v18)`, `.macOS(.v15)`, and nothing else. (The higher of OCCTSwift's and OCCTSwiftViewport's floors, and the only two platforms `OCCT.xcframework` ships a slice for. This line used to add `.visionOS(.v1)` / `.tvOS(.v15)`, which was never true: [OCCTSwift#978](https://github.com/SecondMouseAU/OCCTSwift/issues/978).)
+- **Platforms**: `.iOS(.v18)`, `.macOS(.v15)`, and nothing else. (The higher of OCCTSwift's and OCCTSwiftViewport's floors, and the only two platforms `OCCT.xcframework` ships a slice for. This line used to add `.visionOS(.v1)`, which was never true: [OCCTSwift#978](https://github.com/SecondMouseAU/OCCTSwift/issues/978).)
 - **Tests**: Swift Testing (`@Suite` / `@Test` / `#expect`). Never `#expect(x != nil); #expect(x!.isValid)` — Swift Testing does not short-circuit. Always `if let x { #expect(x.isValid) }`.
 - **Test naming**: `@Test func` names must NOT shadow API method names used inside the test body (test runner gets confused). Prefix with `t_` or use descriptive English.
 - **OCCT race**: when running tests, set `OCCT_SERIAL=1 swift test --parallel --num-workers 1`. There's a known NCollection container-overflow race in OCCT on arm64 macOS that segfaults parallel runs.

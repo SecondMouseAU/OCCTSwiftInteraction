@@ -62,14 +62,14 @@ let package = Package(
     // iOS and macOS, and only those two. `OCCT.xcframework`'s `Info.plist` carries exactly three
     // slices, `ios-arm64`, `ios-arm64-simulator` and `macos-arm64`, supporting two platforms, and
     // OCCTSwift's own v3.0.0 release notes open with "macOS / iOS (device + simulator)". Anything
-    // linking the kernel on visionOS or tvOS cannot link at all.
+    // linking the kernel on visionOS cannot link at all.
     //
-    // This manifest declared `.visionOS(.v1)` and `.tvOS(.v18)` until 2.0.0-rc1 (the pre-stable
-    // sweep, planned as 1.0.0 at the time), taking the union of what OCCTSwiftTools, OCCTSwiftAIS
-    // and OCCTSwiftCADKit declared during the merge so as not to regress the two targets with the
-    // most dependents. That reasoning was wrong in a way invisible from the manifests: the wider
-    // claim was never true for any of the three, so there was nothing to regress. Root cause is
-    // filed upstream as https://github.com/SecondMouseAU/OCCTSwift/issues/978.
+    // This manifest declared `.visionOS(.v1)` until 2.0.0-rc1 (the pre-stable sweep, planned as
+    // 1.0.0 at the time), taking the union of what OCCTSwiftTools, OCCTSwiftAIS and
+    // OCCTSwiftCADKit declared during the merge so as not to regress the two targets with the most
+    // dependents. That reasoning was wrong in a way invisible from the manifests: the wider claim
+    // was never true for any of the three, so there was nothing to regress. Root cause is filed
+    // upstream as https://github.com/SecondMouseAU/OCCTSwift/issues/978.
     platforms: [
         .iOS(.v18),
         .macOS(.v15),

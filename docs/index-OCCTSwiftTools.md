@@ -77,4 +77,4 @@ Then declare the product as a dependency of your target:
 
 - Source: [`Sources/OCCTSwiftTools` in OCCTSwiftInteraction](https://github.com/SecondMouseAU/OCCTSwiftInteraction/tree/main/Sources/OCCTSwiftTools)
 - License: LGPL 2.1 (matching OCCT)
-- Platforms: macOS 15+ and iOS 18+ (arm64), and only those two. `OCCT.xcframework` carries `ios-arm64`, `ios-arm64-simulator` and `macos-arm64`, so nothing links on visionOS or tvOS ([OCCTSwift#978](https://github.com/SecondMouseAU/OCCTSwift/issues/978)).
+- Platforms: macOS 15+ and iOS 18+ (arm64), and only those two. `OCCT.xcframework` carries `ios-arm64`, `ios-arm64-simulator` and `macos-arm64`, so nothing links on visionOS ([OCCTSwift#978](https://github.com/SecondMouseAU/OCCTSwift/issues/978)).

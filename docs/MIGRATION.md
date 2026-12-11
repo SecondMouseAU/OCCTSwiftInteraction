@@ -83,8 +83,8 @@ The old version lines ended at `OCCTSwiftTools` 1.6.4, `OCCTSwiftAIS` 1.3.2 and 
 - **`OCCTSwiftTools`: `FaceIdentityTable.shapes` and `EdgeIdentityTable.shapes` are `[Shape?]`**
   ([#9](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/9)), so reading an element
   needs unwrapping. See 2.0.0-rc1 in the [Tools changelog](CHANGELOG-OCCTSwiftTools.md).
-- **Platforms are iOS and macOS only** (2.0.0-rc1). A consumer that also declares visionOS or tvOS
-  is told so at resolution time; before, the build failed at link time.
+- **Platforms are iOS and macOS only** (2.0.0-rc1). A consumer that also declares visionOS is told
+  so at resolution time; before, the build failed at link time.
 
 ## You still only compile what you name
 
@@ -138,7 +138,7 @@ It fires even when the consumer never reaches the offending target. **A repo can
 | 1 | Unfolder | CADKit | nothing |
 | 2 | OCCTMCP | Tools, AIS | OCCTSwiftScripts |
 | 2 | OCCTParts | Tools | OCCTSwiftScripts |
-| 2 | OCCTDesignLoop | Tools | OCCTSwiftScripts |
+| 2 | a private repository | Tools | OCCTSwiftScripts |
 | 3 | OCCTStudio | Tools, AIS | OCCTSwiftUX |
 
 `OCCTSwiftPartsAgent` does **not** pin the old packages directly. It reaches them only through `gsdali/OCCTSwiftScripts` at `0.8.1`, a pre-org URL, so it is the stale-pin problem rather than this migration. `Unfolder` is in the same family and still pins pre-org URLs for its other dependencies; it needs modernising alongside rather than as part of this.

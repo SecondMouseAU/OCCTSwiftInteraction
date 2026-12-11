@@ -4,6 +4,9 @@ Most recent first. The pre-merge repository was free to break before v1.0.0 and 
 
 ## Unreleased
 
+Documentation only: the platform notes and manifest comments no longer mention tvOS. The package has
+declared only iOS and macOS since 2.0.0-rc1, so no declaration or code changes.
+
 ## 3.0.0 (2026-11-28)
 
 **Stable release of the 3.0.0 line.** Everything in `3.0.0-beta.1` (below) is in it, and it is taken with `from: "3.0.0"`, no longer by naming a pre-release. It requires OCCTSwift 4.0.0 or later and OCCTSwiftIO 2.0.0 or later: `OCCTSwift` moved from `exact: "4.0.0-beta.6"` to `from: "4.0.0"`, and `OCCTSwiftIO` from `from: "2.0.0-beta.4"` to `from: "2.0.0"`. This target has no API or behaviour change since `3.0.0-beta.1`: one source comment in `SubShape.swift` was edited.

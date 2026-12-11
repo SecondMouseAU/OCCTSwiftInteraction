@@ -420,9 +420,9 @@ already uses for the equivalent problem one layer up.
 - An agent highlighting a drawing entity for the person. `highlight_requests` keeps its model kinds
   (`face`, `edge`, `vertex` and `body`), and a request with `kind: "drawing-entity"` is `rejected`
   with a reason. Cross-highlighting between a drawing and the model has its own
-  open questions and is decided elsewhere, not here. The nearest related work is OCCTDesignLoop#91
-  (a ledger row naming the model geometry it measured) and OCCTDesignLoop#92 (a ledger row keying
-  its entity by the DXF handle).
+  open questions and is decided elsewhere, not here. The nearest related work is two issues in a
+  private repository: one for a ledger row naming the model geometry it measured, and one for a
+  ledger row keying its entity by the DXF handle.
 - The agent writing a drawing pick. As for every other entry, `selection.json` is the host's alone.
 
 ## References
