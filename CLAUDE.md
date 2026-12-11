@@ -156,7 +156,8 @@ down by geometry, not by index, and it was mutation-checked.
 
 **Identity is off by default and should stay that way.** `BRepGraph.init` serialises the whole
 shape to a BREP string: measured at 5.0ms against a 14-face solid whose mesh takes 9.6ms. Headless
-consumers of `load` (OCCTDesignLoop's reprojection, batch render and parts extraction) never pick.
+consumers of `load` (a private repository's reprojection, batch render and parts extraction) never
+pick.
 
 **A table's index space is the ordinal space, and that is load-bearing**
 ([#9](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/9)). Ordinals index the *full*
@@ -266,11 +267,11 @@ Per-type reference for all three targets is in [docs/reference/](docs/reference/
 else: `OCCT.xcframework`'s `Info.plist` carries exactly three slices, `ios-arm64`,
 `ios-arm64-simulator` and `macos-arm64`, supporting two platforms, and OCCTSwift's own v3.0.0
 release notes open with "macOS / iOS (device + simulator)". Anything linking the kernel on visionOS
-or tvOS cannot link at all.
+cannot link at all.
 
-The manifest declared `.visionOS(.v1)` and `.tvOS(.v18)` until 2.0.0-rc1 (the pre-stable sweep,
-planned as 1.0.0 at the time), inherited from the union of what the three pre-merge manifests
-declared. The claim was never true for any of the three.
+The manifest declared `.visionOS(.v1)` until 2.0.0-rc1 (the pre-stable sweep, planned as 1.0.0 at
+the time), inherited from the union of what the three pre-merge manifests declared. The claim was
+never true for any of the three.
 Root cause is filed upstream as
 [OCCTSwift#978](https://github.com/SecondMouseAU/OCCTSwift/issues/978).
 
