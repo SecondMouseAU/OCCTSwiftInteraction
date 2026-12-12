@@ -293,7 +293,9 @@ extension CADViewportService {
     /// - Returns: `nil` when the pick names none: a widget, a body the interactive context
     ///   displays itself, a kind `selectionModes` leaves out, or geometry a clip plane has cut.
     public func pickedEntity(for result: _PickResult) -> PickedEntity? {
-        resolveEntityPick(result)
+        // The same test `handlePick` makes: the context resolves a pick on its own bodies.
+        guard !interactiveContext.displaysBody(withID: result.bodyID) else { return nil }
+        return resolveEntityPick(result)
     }
 
     /// Applies a viewport pick with `scheme`, as a click does with `.replace`.
