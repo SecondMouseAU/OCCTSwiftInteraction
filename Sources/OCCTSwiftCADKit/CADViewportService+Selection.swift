@@ -281,11 +281,26 @@ extension CADViewportService {
             windowWasActive ? nil : Date().addingTimeInterval(Self.activatingClickWindow)
     }
 
-    /// `internal` rather than `private`, for the same reason as `resolveFacePick` and its
-    /// siblings: so a test can drive the whole pick path (mode gate, ownership check,
-    /// resolution, selection) with a synthesised `PickResult` instead of only its middle.
+    /// A plain click: `handlePick(_:scheme:)` with `.replace`.
+    ///
     /// `controller.onPick` is the only production caller.
     func handlePick(_ result: _PickResult?) {
+        handlePick(result, scheme: .replace)
+    }
+
+    /// The entity a viewport pick names, with nothing selected.
+    ///
+    /// - Returns: `nil` when the pick names none: a widget, a body the interactive context
+    ///   displays itself, a kind `selectionModes` leaves out, or geometry a clip plane has cut.
+    public func pickedEntity(for result: _PickResult) -> PickedEntity? {
+        resolveEntityPick(result)
+    }
+
+    /// Applies a viewport pick with `scheme`, as a click does with `.replace`.
+    ///
+    /// Only `.replace` clears the selection on a pick that names nothing. A host that wants a
+    /// modifier click to add or toggle takes over `controller.onPick` and calls this.
+    public func handlePick(_ result: _PickResult?, scheme: SelectionScheme) {
         // Whatever this pick is, it answers the pending mouse-down, so the flag is spent.
         let activating = activatingClickDeadline.map { Date() < $0 } ?? false
         activatingClickDeadline = nil
@@ -297,7 +312,10 @@ extension CADViewportService {
             if activating { return }
             // Empty space deselects, which is this service's contract and now applies to the
             // whole shared selection, including anything held for an object displayed
-            // directly into the interactive context.
+            // directly into the interactive context. A click that was to add or toggle
+            // something and hit nothing leaves it: one miss would otherwise undo the set the
+            // person was building.
+            guard scheme == .replace else { return }
             withSelectionSource(.emptySpaceClick) { clearSelection() }
             return
         }
@@ -311,15 +329,14 @@ extension CADViewportService {
         guard !interactiveContext.displaysBody(withID: result.bodyID) else { return }
 
         guard let entity = resolveEntityPick(result) else {
+            guard scheme == .replace else { return }
             withSelectionSource(.emptySpaceClick) { clearSelection() }
             return
         }
 
-        // A real viewport pick always replaces, matching OCCTSwiftAIS's own point-pick
-        // behavior. `select(_:scheme:)` is how a caller builds a multi-selection
-        // programmatically (there's no modifier-key state in a GPU pick result to infer a
-        // scheme from).
-        withSelectionSource(.viewportPick) { select(entity, scheme: .replace) }
+        // The scheme is the caller's: a GPU pick result carries no modifier-key state to
+        // infer one from, and the keys may be up by the time it arrives.
+        withSelectionSource(.viewportPick) { select(entity, scheme: scheme) }
     }
 
     /// Dispatches a GPU pick to the resolver for its kind, gated by `selectionModes`.
@@ -705,6 +722,8 @@ extension CADViewportService {
         // Edge and vertex highlights stay on `.geometry` on purpose: they are lines and points,
         // not coincident-depth copies of a surface, so they already win the depth test (#22).
         // Moving them to `.overlay` would only make them show through occluding geometry.
+        // Neither is pickable, for the face patch's reason: a highlight names no sub-shape, so
+        // a pick it won would read as a click on nothing. A point highlight did win its pick.
         if !edgeSegments.isEmpty {
             bodies.append(
                 _ViewportBody(
@@ -712,7 +731,8 @@ extension CADViewportService {
                     vertexData: [],
                     indices: [],
                     edges: edgeSegments,
-                    color: edgeColor
+                    color: edgeColor,
+                    isPickable: false
                 ))
         }
         if !vertexPoints.isEmpty {
@@ -726,7 +746,8 @@ extension CADViewportService {
                     vertexIndices: (0..<vertexPoints.count).map(Int32.init),
                     color: vertexColor,
                     pointRadius: vertexPointRadius,
-                    primitiveKind: .point
+                    primitiveKind: .point,
+                    isPickable: false
                 ))
         }
         return bodies

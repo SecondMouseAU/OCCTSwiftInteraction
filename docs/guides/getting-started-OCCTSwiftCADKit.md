@@ -191,7 +191,7 @@ per-occurrence memory becomes a real constraint at your assembly's scale.
 ## 5. Handle a pick
 
 Face picking is enabled by default. When the user taps a face, the service updates its
-`selection` property (`[PickedEntity]`), a real viewport pick always replaces the whole
+`selection` property (`[PickedEntity]`), a plain click replaces the whole
 selection with the one entity hit, so `selection` is `[.face(PickedFaceInfo)]` for a
 single face pick. Because `CADViewportService` is `@Observable`, read `selection` directly
 in your view to react.
@@ -293,8 +293,10 @@ projection.
 
 ## 7. Multi-selection (optional)
 
-A real viewport pick always replaces the whole `selection` (see [§5](#5-handle-a-pick)).
-Build a multi-selection programmatically with `select(_:scheme:)`:
+A plain click replaces the whole `selection` (see [§5](#5-handle-a-pick)). For a click that adds
+or toggles, call `handlePick(_:scheme:)` from your own `controller.onPick` (see the
+[reference](../reference/CADViewportService.md#picks-with-a-scheme)). Build a multi-selection
+programmatically with `select(_:scheme:)`:
 
 ```swift
 viewport.select(faceA)                       // .replace (default), selection = [faceA]

@@ -12,6 +12,14 @@ before upgrading. Earlier history is in the pre-merge `OCCTSwiftCADKit` reposito
 
 ## Unreleased
 
+### Added: a viewport pick can add to or toggle the selection
+
+[OCCTSwiftInteraction#91](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/91). A click always replaced the selection, and no public API turned a `PickResult` into a `PickedEntity` without selecting it, so a host could not give a person a modifier click that adds a second face. `handlePick(_:scheme:)` applies a pick with a `SelectionScheme`, published as `.viewportPick`, and `pickedEntity(for:)` names what a pick is on and selects nothing. A pick that names nothing clears the selection only with `.replace`. A plain click behaves as before.
+
+### Fixed: a click on a selected vertex picked its highlight
+
+The point highlight of a selected vertex was drawn into the pick pass over the vertex it lights, so a click there named no sub-shape and cleared the selection, and a toggle could not take the vertex off. Neither the point nor the line highlight is pickable now, as the face highlight already was not.
+
 ## 3.0.0 (2026-11-28)
 
 **Stable release of the 3.0.0 line.** Everything in `3.0.0-beta.1` to `3.0.0-beta.8` (entries below) is in it, and it is taken with `from: "3.0.0"`, no longer by naming a pre-release. It requires OCCTSwift 4.0.0 or later and OCCTSwiftIO 2.0.0 or later: `OCCTSwift` moved from `exact: "4.0.0-beta.6"` to `from: "4.0.0"`, and `OCCTSwiftIO` from `from: "2.0.0-beta.4"` to `from: "2.0.0"`. The 2.0.0 line stays on OCCTSwift 3. The entries that follow are the changes since `3.0.0-beta.8`.
