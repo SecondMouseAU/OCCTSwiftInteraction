@@ -77,10 +77,9 @@ public final class CADViewportService {
     ///   its `bodies` accessor) for those. This property is the sub-shape projection, and
     ///   `PickedEntity` has no whole-body case.
     ///
-    /// Empty if nothing is selected. A real viewport pick always replaces the whole selection
-    /// (matching the point-pick behavior of `OCCTSwiftAIS` itself: scheme-based combination is
-    /// for programmatic `select(_:scheme:)` calls, e.g. area selection); build multi-selection
-    /// by calling `select(_:scheme:)` yourself.
+    /// Empty if nothing is selected. A plain click replaces the whole selection, as
+    /// `OCCTSwiftAIS`'s own point pick does; build a multi-selection with `select(_:scheme:)`,
+    /// or with `handlePick(_:scheme:)` for a click that adds or toggles.
     public internal(set) var selection: [PickedEntity] = []
 
     /// Which sub-shape kinds picking resolves.
