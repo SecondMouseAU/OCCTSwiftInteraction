@@ -298,7 +298,8 @@ extension CADViewportService {
 
     /// Applies a viewport pick with `scheme`, as a click does with `.replace`.
     ///
-    /// Only `.replace` clears the selection on a pick that names nothing. A host that wants a
+    /// Only `.replace` clears the selection on a pick that names nothing. A body the interactive
+    /// context displays picks through that context, which always replaces. A host that wants a
     /// modifier click to add or toggle takes over `controller.onPick` and calls this.
     public func handlePick(_ result: _PickResult?, scheme: SelectionScheme) {
         // Whatever this pick is, it answers the pending mouse-down, so the flag is spent.

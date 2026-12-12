@@ -311,10 +311,17 @@ viewport.controller.onInputEvent = { event in
     earlier?(event)
     if case .tap = event { toggles = NSEvent.modifierFlags.contains(.command) }
 }
-viewport.controller.onPick = { result in
-    Task { @MainActor in viewport.handlePick(result, scheme: toggles ? .xor : .replace) }
+// Weak: the service holds the controller, which holds this closure.
+viewport.controller.onPick = { [weak viewport] result in
+    Task { @MainActor in viewport?.handlePick(result, scheme: toggles ? .xor : .replace) }
 }
 ```
+
+On macOS the viewport picks as the button goes down, before a click can be told from a drag, so
+a drag that moves the camera also picks where it starts: from empty space it clears the set, and
+from a face it replaces the set with that face. The sample above does not change that. A host
+whose person builds a set and then turns the model should hold a pick until the button is
+released, and drop it if the pointer has moved.
 
 `pickedEntity(for:)` returns the entity a pick names and selects nothing, for a host that
 chooses among several candidates first, such as the results of a region pick. It is `nil`
