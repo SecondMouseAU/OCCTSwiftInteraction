@@ -4,6 +4,10 @@ Most recent first. The pre-merge repository was free to break before v1.0.0 and 
 
 ## Unreleased
 
+## 3.2.0 (2026-12-14)
+
+No API or behaviour change in this target. The requirements are those of 3.1.0.
+
 ## 3.1.0 (2026-12-13)
 
 No API or behaviour change in this target. It requires OCCTSwift 4.0.1 or later: the requirement moved from `from: "4.0.0"` to `from: "4.0.1"`, because the kernel downloads of earlier releases were deleted (SecondMouseAU/OCCTSwift#3577).

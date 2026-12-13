@@ -17,7 +17,7 @@ other two targets (`OCCTSwiftTools`, `OCCTSwiftAIS`) and on `OCCTSwift`, `OCCTSw
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/SecondMouseAU/OCCTSwiftInteraction.git", from: "3.1.0"),
+    .package(url: "https://github.com/SecondMouseAU/OCCTSwiftInteraction.git", from: "3.2.0"),
 ],
 targets: [
     .target(
@@ -30,7 +30,9 @@ targets: [
 This guide follows the stable 3.x line. It uses API that 2.0.0 lacks in two places. In section 2,
 `CADViewportView(service:)`, the long initializer's `onMouseDown:` and
 `noteMouseDown(windowWasActive:)` first shipped in 3.0.0-beta.2; on 2.0.0, use the long
-initializer as section 3 shows it. In section 7, `handlePick(_:scheme:)` first shipped in 3.1.0.
+initializer as section 3 shows it. In section 7, `handlePick(_:scheme:)` first shipped in 3.1.0,
+and selecting a list or a `SubShapeAddress` (with `loadedIdentity(ofBody:)` and
+`pickedEntities(at:)`) in 3.2.0.
 
 ```swift
 import OCCTSwiftCADKit
