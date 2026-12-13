@@ -8,7 +8,7 @@ Identity, selection, and the assembled CAD viewport service for the OCCTSwift st
 
 Part of the [OCCTSwift ecosystem](https://github.com/SecondMouseAU/OCCTSwift/blob/main/docs/ecosystem.md).
 
-> Status: **3.1.0** is the current stable release, taken with `from: "3.1.0"`. It declares
+> Status: **3.2.0** is the current stable release, taken with `from: "3.2.0"`. It declares
 > OCCTSwift 4.0.1 or later, because the kernel downloads of earlier releases were
 > deleted (SecondMouseAU/OCCTSwift#3577). The 2.0.0 line is on OCCTSwift 3, whose kernel download was
 > deleted too, so it no longer resolves from a clean cache.

@@ -12,6 +12,10 @@ before upgrading. Earlier history is in the pre-merge `OCCTSwiftCADKit` reposito
 
 ## Unreleased
 
+## 3.2.0 (2026-12-14)
+
+**Minor release, with no source break.** A host can select the sub-shapes it knows by body, kind and ordinal, several at once (#81), and two bugs in the cap path are fixed: a recut meshed at the default deflection (#82), and a failed re-mesh left the previous cut's tables behind (#86). The requirements are those of 3.1.0.
+
 ### Added: selecting sub-shapes a host knows by body, kind and ordinal, several at once
 
 Closes [OCCTSwiftInteraction#81](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/81).
