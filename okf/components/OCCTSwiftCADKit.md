@@ -4,7 +4,7 @@ title: Components index
 resource: https://github.com/SecondMouseAU/OCCTSwiftInteraction/tree/main/Sources/OCCTSwiftCADKit
 tags: [index, api]
 description: OCCTSwiftCADKit public API: one library target wrapping the CAD viewport service and view.
-timestamp: 2026-11-25
+timestamp: 2026-12-13
 ---
 
 # Components
@@ -96,7 +96,8 @@ timestamp: 2026-11-25
   onto its new topology through OCCT's split history, and a sub-shape the cap removes entirely
   leaves the selection (#77). The agent's attention marker and a pending escalation's entities
   follow it the same way; a marker with no image is cleared, and an escalation stays pending even
-  when none of its entities has one (#85).
+  when none of its entities has one (#85). A cut and the restore mesh a body at the deflection it
+  was loaded at (#82), and a re-mesh that fails shows the uncut body with its own tables (#86).
 - **`EscalationRequest`, `EscalationCandidate`, `EscalationResponse`**: human-in-the-loop
   escalation: `pendingEscalation` / `present(_:) async -> EscalationResponse` asks a bounded
   question grounded in specific geometry (`EscalationRequest.entities`, highlighted automatically

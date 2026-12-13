@@ -12,6 +12,30 @@ before upgrading. Earlier history is in the pre-merge `OCCTSwiftCADKit` reposito
 
 ## Unreleased
 
+### Fixed: a cap recut and the restore meshed at the default deflection, ignoring `meshDeflection`
+
+Closes [OCCTSwiftInteraction#82](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/82).
+A body loaded with `meshDeflection` set was meshed at `CADFileLoader`'s default as soon as a cap
+cut it, and stayed that way after the cap was removed, so a coarse preview deflection turned fine
+(and slow to mesh) on the first cap. A cut and the restore now mesh a body with the settings its
+load used, recorded per body at the load: `meshDeflection` as it stood then for a shape loaded
+with `load(_:id:transform:)`, whatever it is now, and the loader's own settings for the format for a
+file load, which ignores `meshDeflection`. File loads were not affected in practice (a STEP or BREP
+load and the old re-mesh both used the loader's default, and an STL's planar facets mesh the same
+either way), but they now keep their settings by construction. No API change.
+
+### Fixed: a failed re-mesh of a capped body left the previous cut's tables behind
+
+Closes [OCCTSwiftInteraction#86](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/86).
+When a cap moved and the re-mesh of the new cut failed, the uncut mesh was put back but the
+previous cut's shape, metadata, identity tables and cap origins stayed installed, so picks, the
+selection remap and `selection` described a cut that was not drawn. A failed re-mesh now puts the
+uncut body back whole, mesh and tables together, with the uncut graph's uids, and the selection on
+it is remapped as when the cap is removed: a piece of a face becomes the whole face, and the cap
+face leaves the selection, and the agent attention marker and a pending escalation move with it. The same holds when the re-mesh that restores a body after its cap is
+removed fails, which used to leave the cut drawn with no plane to explain it. A body a plane had
+hidden entirely is only shown again, with any scalar field set on it. No API change.
+
 ## 3.1.0 (2026-12-13)
 
 **Minor release, with no source break.** A viewport pick can add to or toggle the selection (#91), and two selection bugs are fixed (#85, #91). It requires OCCTSwift 4.0.1 or later: the requirement moved from `from: "4.0.0"` to `from: "4.0.1"`, because the kernel downloads of earlier releases were deleted (SecondMouseAU/OCCTSwift#3577).
