@@ -12,6 +12,10 @@ before upgrading. Earlier history is in the pre-merge `OCCTSwiftCADKit` reposito
 
 ## Unreleased
 
+## 3.1.0 (2026-12-13)
+
+**Minor release, with no source break.** A viewport pick can add to or toggle the selection (#91), and two selection bugs are fixed (#85, #91). It requires OCCTSwift 4.0.1 or later: the requirement moved from `from: "4.0.0"` to `from: "4.0.1"`, because the kernel downloads of earlier releases were deleted (SecondMouseAU/OCCTSwift#3577).
+
 ### Added: a viewport pick can add to or toggle the selection
 
 [OCCTSwiftInteraction#91](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/91). A click always replaced the selection, and no public API turned a `PickResult` into a `PickedEntity` without selecting it, so a host could not give a person a modifier click that adds a second face. `handlePick(_:scheme:)` applies a pick with a `SelectionScheme`, published as `.viewportPick`, and `pickedEntity(for:)` names what a pick is on and selects nothing. A pick that names nothing clears the selection only with `.replace`. A plain click behaves as before.
@@ -20,32 +24,10 @@ before upgrading. Earlier history is in the pre-merge `OCCTSwiftCADKit` reposito
 
 The point highlight of a selected vertex was drawn into the pick pass over the vertex it lights, so a click there named no sub-shape and cleared the selection, and a toggle could not take the vertex off. Neither the point nor the line highlight is pickable now, as the face highlight already was not.
 
-## 3.0.0 (2026-11-28)
-
-**Stable release of the 3.0.0 line.** Everything in `3.0.0-beta.1` to `3.0.0-beta.8` (entries below) is in it, and it is taken with `from: "3.0.0"`, no longer by naming a pre-release. It requires OCCTSwift 4.0.0 or later and OCCTSwiftIO 2.0.0 or later: `OCCTSwift` moved from `exact: "4.0.0-beta.6"` to `from: "4.0.0"`, and `OCCTSwiftIO` from `from: "2.0.0-beta.4"` to `from: "2.0.0"`. The 2.0.0 line stays on OCCTSwift 3. The entries that follow are the changes since `3.0.0-beta.8`.
-
-### Fixed: a cap plane whose point is far from a body left the body uncut
-
-The cap split a body with a copy of OCCTSwift's plane split, written to keep the splitter's history. The copy centred its cutting face on the plane's point and reached twice the body's bounding-box diagonal each way, so a body further from that point than that reach was left whole and got no cap: a 4 x 4 x 4 box at x = 100 against the plane z = 0.5 through the origin came back as one solid, where `Shape.split(atPlane:normal:)` on OCCTSwift 4.0.0 gives two. OCCTSwift 4.0.0 centres the cutting face on the shape's projection onto the plane (OCCTSwift#3559) and returns the history with the pieces and the face (`Shape.splitWithFullHistory(atPlane:normal:)`), so the cap now calls that and the copy is gone. No API change. The test that holds the cap's split to `Shape.split(atPlane:normal:)` gains this case, and failed on it before the change.
-
-### Breaking: `SelectionChangeSource` has a new case, `bodyRecut(bodyID:)`
-
-Part of [OCCTSwiftInteraction#77](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/77),
-below. When a cap recut remaps the selection on a body, `selectionChanges` publishes the change with
-this source, one change per recut body with a face, edge or vertex selected (since
-[#85](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/85), also when the remapped
-entities compare equal to the old ones, below). Like `bodyRemoved(bodyID:)`, it says that a pick
-stored from before the change no longer names anything on that body: the recut renumbered its
-sub-shapes and minted its durable uids afresh.
-
-**Migration.** A `switch` over `SelectionChangeSource` with no `default` needs the new case.
-Handle it as you handle `bodyRemoved(bodyID:)` if you keep picks per body, as a selection history
-does.
-
 ### Fixed: the attention marker, a pending escalation and a graphless selection kept a recut body's old sub-shapes
 
 Closes [OCCTSwiftInteraction#85](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/85).
-The remap below carried the selection across a cap recut, but three other things kept naming the
+The remap that 3.0.0 added carried the selection across a cap recut, but three other things kept naming the
 body by its old tables, so after a cap cut, moved or went away they could point at another
 sub-shape, or at one the body no longer has:
 
@@ -69,6 +51,26 @@ sub-shape, or at one the body no longer has:
 No API change. `selectionChanges` can now publish a `.bodyRecut(bodyID:)` change whose `previous`
 and `current` compare equal, `agentAttention` can be cleared by a clipping-plane change, and
 `pendingEscalation` can change without being answered or replaced by `present(_:)`.
+
+## 3.0.0 (2026-11-28)
+
+**Stable release of the 3.0.0 line.** Everything in `3.0.0-beta.1` to `3.0.0-beta.8` (entries below) is in it, and it is taken with `from: "3.0.0"`, no longer by naming a pre-release. It requires OCCTSwift 4.0.0 or later and OCCTSwiftIO 2.0.0 or later: `OCCTSwift` moved from `exact: "4.0.0-beta.6"` to `from: "4.0.0"`, and `OCCTSwiftIO` from `from: "2.0.0-beta.4"` to `from: "2.0.0"`. The 2.0.0 line stays on OCCTSwift 3. The entries that follow are the changes since `3.0.0-beta.8`.
+
+### Fixed: a cap plane whose point is far from a body left the body uncut
+
+The cap split a body with a copy of OCCTSwift's plane split, written to keep the splitter's history. The copy centred its cutting face on the plane's point and reached twice the body's bounding-box diagonal each way, so a body further from that point than that reach was left whole and got no cap: a 4 x 4 x 4 box at x = 100 against the plane z = 0.5 through the origin came back as one solid, where `Shape.split(atPlane:normal:)` on OCCTSwift 4.0.0 gives two. OCCTSwift 4.0.0 centres the cutting face on the shape's projection onto the plane (OCCTSwift#3559) and returns the history with the pieces and the face (`Shape.splitWithFullHistory(atPlane:normal:)`), so the cap now calls that and the copy is gone. No API change. The test that holds the cap's split to `Shape.split(atPlane:normal:)` gains this case, and failed on it before the change.
+
+### Breaking: `SelectionChangeSource` has a new case, `bodyRecut(bodyID:)`
+
+Part of [OCCTSwiftInteraction#77](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/77),
+below. When a cap recut remaps the selection on a body, `selectionChanges` publishes the change with
+this source, one change per body whose selection changed. Like `bodyRemoved(bodyID:)`, it says
+that a pick stored from before the change no longer names anything on that body: the recut
+renumbered its sub-shapes and minted its durable uids afresh.
+
+**Migration.** A `switch` over `SelectionChangeSource` with no `default` needs the new case.
+Handle it as you handle `bodyRemoved(bodyID:)` if you keep picks per body, as a selection history
+does.
 
 ### Fixed: a cap recut left the selection naming the uncut body's sub-shapes
 

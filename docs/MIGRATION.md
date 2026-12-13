@@ -43,7 +43,7 @@ occtDep("OCCTSwiftAIS",   from: "1.3.2"),
 occtDep("OCCTSwiftCADKit", from: "1.1.2"),
 
 // after
-occtDep("OCCTSwiftInteraction", from: "2.0.0"),
+occtDep("OCCTSwiftInteraction", from: "3.1.0"),
 ```
 
 Then update the `package:` label on each product you use. The product names are unchanged; only the
@@ -66,7 +66,7 @@ not picked up.
 ## Source changes since the old packages
 
 The old version lines ended at `OCCTSwiftTools` 1.6.4, `OCCTSwiftAIS` 1.3.2 and `OCCTSwiftCADKit`
-1.1.2. Moving from those to 2.0.0 crosses these changes, each recorded in its target's changelog:
+1.1.2. Moving from those to 3.1.0 crosses these changes, each recorded in its target's changelog:
 
 - **`OCCTSwiftCADKit`: deprecated API removed in 2.0.0.** `loadedShape`, `selected`,
   `selectedFace`, `selectionSummary`, the `SelectionSummary` type name (now
@@ -85,6 +85,16 @@ The old version lines ended at `OCCTSwiftTools` 1.6.4, `OCCTSwiftAIS` 1.3.2 and 
   needs unwrapping. See 2.0.0-rc1 in the [Tools changelog](CHANGELOG-OCCTSwiftTools.md).
 - **Platforms are iOS and macOS only** (2.0.0-rc1). A consumer that also declares visionOS is told
   so at resolution time; before, the build failed at link time.
+- **3.0.0 requires OCCTSwift 4**, and `CADLoadResult.dimensions`, `.geomTolerances` and `.datums`
+  take its `Document.Dimension`, `Document.GeomTolerance` and `Document.Datum` types
+  ([OCCTSwift#996](https://github.com/SecondMouseAU/OCCTSwift/issues/996)).
+- **`OCCTSwiftAIS`: the `InteractiveObject`, `SubShapeRef` and `SubShape` aliases are removed**
+  (3.0.0). See [Moving to 3.0.0](#moving-to-300-name-the-moved-selection-types-in-occtswifttools).
+- **`OCCTSwiftCADKit`: `Axis` is renamed `ComparisonAxis`** (3.0.0,
+  [#60](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/60)).
+- **`OCCTSwiftCADKit`: `SelectionChangeSource` has a new case, `bodyRecut(bodyID:)`** (3.0.0,
+  [#77](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/77)), so a `switch` over it
+  with no `default` needs the case.
 
 ## You still only compile what you name
 
