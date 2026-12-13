@@ -300,7 +300,7 @@ struct CapRecutSelectionTests {
     /// Expects the selection of `kind` on body `id` to name exactly the sub-shapes at `expected`, each
     /// through the ordinal and uid the body's current identity table gives it.
     @MainActor
-    private static func expectSelection(
+    static func expectSelection(
         _ service: CADViewportService, _ kind: Kind, ofBody id: String, names expected: [Box],
         _ step: String, sourceLocation: SourceLocation = #_sourceLocation
     ) {
@@ -350,7 +350,7 @@ struct CapRecutSelectionTests {
     /// Expects the highlight of `kind` on body `id` to light exactly the sub-shapes at `expected`,
     /// as the body draws them now.
     @MainActor
-    private static func expectHighlight(
+    static func expectHighlight(
         _ service: CADViewportService, _ kind: Kind, ofBody id: String, lights expected: [Box],
         _ step: String, sourceLocation: SourceLocation = #_sourceLocation
     ) {
