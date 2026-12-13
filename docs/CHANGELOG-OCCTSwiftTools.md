@@ -4,6 +4,10 @@ Most recent first. The pre-merge repository was free to break before v1.0.0 and 
 
 ## Unreleased
 
+## 3.1.0 (2026-12-13)
+
+No API or behaviour change in this target. It requires OCCTSwift 4.0.1 or later: the requirement moved from `from: "4.0.0"` to `from: "4.0.1"`, because the kernel downloads of earlier releases were deleted (SecondMouseAU/OCCTSwift#3577).
+
 Documentation only: the platform notes and manifest comments no longer mention tvOS. The package has
 declared only iOS and macOS since 2.0.0-rc1, so no declaration or code changes.
 
