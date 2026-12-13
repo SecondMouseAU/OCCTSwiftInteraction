@@ -14,9 +14,9 @@ Run `OCCT_SERIAL=1 swift test --parallel --num-workers 1`. All tests pass; the c
 | Target | Tests | Suites |
 |---|---|---|
 | OCCTSwiftToolsTests | 75 | 12 |
-| OCCTSwiftCADKitTests | 248 | 22 |
+| OCCTSwiftCADKitTests | 254 | 25 |
 | OCCTSwiftAISTests | 208 | 21 |
-| **Total** | **531** | **55** |
+| **Total** | **537** | **58** |
 
 A count that differs from this is either a test added or lost without this page being updated, or a
 suite that failed to run. Treat the second as the default suspicion.
