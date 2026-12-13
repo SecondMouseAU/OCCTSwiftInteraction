@@ -17,8 +17,8 @@ timestamp: 2026-11-25
   **It holds no selection state of its own since OCCTSwiftInteraction#3**: `selection` is
   `interactiveContext.selection` projected into `PickedEntity` values (ordered by body id, kind
   and ordinal, since the store is a `Set`), and `selectionModes` **is**
-  `interactiveContext.selectionMode`. A real pick replaces the selection wholesale; build a
-  multi-selection with `select(_:scheme:)` (`SelectionScheme`: `.replace`/`.add`/`.remove`/`.xor`,
+  `interactiveContext.selectionMode`. A plain click replaces the selection wholesale; build a
+  multi-selection with `select(_:scheme:)`, or `handlePick(_:scheme:)` for a modifier click (`SelectionScheme`: `.replace`/`.add`/`.remove`/`.xor`,
   `OCCTSwiftAIS`'s own type, which gained the scheme parameter from this service).
   `selectionMeasurements` reports aggregate count/area/length/bounds. The selection highlight
   lights only what is drawn, so a hidden body keeps its selection unlit (#78). The deprecated

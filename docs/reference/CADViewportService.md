@@ -72,7 +72,7 @@ let custom = CADViewportService(configuration: .init(
 | `interactiveContext` | `InteractiveContext` | AIS interactive context backed by this viewport. Install `ManipulatorWidget`, dimensions, or extra `InteractiveObject`s here; appended bodies are composited with the CADKit-owned bodies. |
 | `bodies` | `[_ViewportBody]` | All bodies currently displayed: model bodies + overlay layers + selection highlight + AIS-owned bodies. Read-only; mirrors `interactiveContext.bodies`. |
 | `loadedShapes` | `[String: OCCTSwift.Shape]` | Multi-entity loads, keyed by entity id (see [Multi-body / assembly](#multi-body--assembly)). |
-| `selection` | `[PickedEntity]` | Every currently selected face/edge/vertex, projected from `interactiveContext.selection`. Read-only; a real pick replaces it wholesale, and a multi-selection is built with `select(_:scheme:)`. Ordered by (body id, kind, ordinal). |
+| `selection` | `[PickedEntity]` | Every currently selected face/edge/vertex, projected from `interactiveContext.selection`. Read-only; a plain click replaces it wholesale, and a multi-selection is built with `select(_:scheme:)` or `handlePick(_:scheme:)`. Ordered by (body id, kind, ordinal). |
 | `selectionMeasurements` | `SelectionMeasurements?` | Aggregate measures over `selection`: count by kind, total area/length, combined bounds. `nil` when empty. |
 | `selectionModes` | `Set<SelectionMode>` | Which sub-shape kinds picking resolves. The same state as `interactiveContext.selectionMode`, initialised to `[.face]`. |
 | `shapeBounds` | `ShapeBounds?` | Axis-aligned bounds of the loaded entities, or `nil` (see the [void-bounds note](#void-bounding-boxes)). |
@@ -180,13 +180,15 @@ print(viewport.overlayIDs) // ["0_stock"]
 public func clearSelection()
 
 public func select(_ entity: PickedEntity, scheme: SelectionScheme = .replace)
+public func handlePick(_ result: _PickResult?, scheme: SelectionScheme)
+public func pickedEntity(for result: _PickResult) -> PickedEntity?
 ```
 
-`clearSelection()` empties `selection` and removes the highlight bodies. A real viewport
-pick always calls `select(_:scheme: .replace)` internally, matching `OCCTSwiftAIS`'s own
-point-pick behavior, so `selection` becomes `[thatOneEntity]` on every plain pick.
-`selectionModes` (default `[.face]`) gates which kinds resolve; add `.edge`/`.vertex` to
-opt into edge/vertex picking, or remove `.face` to disable face picking.
+`clearSelection()` empties `selection` and removes the highlight bodies. A plain click
+replaces the selection, matching `OCCTSwiftAIS`'s own point-pick behavior, so `selection`
+becomes `[thatOneEntity]` (see [Picks with a scheme](#picks-with-a-scheme) for a click that
+adds or toggles). `selectionModes` (default `[.face]`) gates which kinds resolve; add
+`.edge`/`.vertex` to opt into edge/vertex picking, or remove `.face` to disable face picking.
 
 ```swift
 // React to picks (e.g. inside a SwiftUI view observing the @Observable service):
@@ -215,7 +217,8 @@ selected edge's segments, a bright magenta point sprite per selected vertex. A b
 `ViewportBody` has no `edgeIndices`/`vertices` populated (not edge/vertex pickable) simply
 never produces an edge/vertex pick on that body, face picking on the same body is
 unaffected. Every highlight is copied from the body as drawn (a face's triangles, an edge's
-segments, a vertex's point), and is rebuilt when the selection changes, whenever a
+segments, a vertex's point). No highlight is pickable, so a click on something selected picks the
+sub-shape under it again. A highlight is rebuilt when the selection changes, whenever a
 [comparison](#comparison) changes the bodies, and whenever a cap cuts a body again or is removed,
 after the selection has been remapped onto the new body (see [Clipping](#clipping)). A highlight
 lights nothing of a hidden body: an entity hidden through `visibility`, or a body a
@@ -287,6 +290,42 @@ if let summary = viewport.selectionMeasurements {
     print(summary.bounds)
 }
 ```
+
+### Picks with a scheme
+
+`handlePick(_:scheme:)` takes a pick as the viewport delivers it and applies it as
+`select(_:scheme:)` would, published with the source `.viewportPick`. A plain click is
+`.replace`. A pick that names nothing (empty space, a kind `selectionModes` leaves out,
+geometry a clip plane has cut) clears the selection with `.replace` and leaves it alone with
+the other three, so one miss does not undo a set the person is building. A body the
+interactive context displays itself picks through that context, which always replaces.
+
+A pick result carries no modifier keys, so a host that wants a modifier click to add or
+toggle reads them when the button goes down and takes over `controller.onPick`:
+
+```swift
+// macOS: note the key at the click, since it may be up by the time the pick arrives.
+var toggles = false
+let earlier = viewport.controller.onInputEvent
+viewport.controller.onInputEvent = { event in
+    earlier?(event)
+    if case .tap = event { toggles = NSEvent.modifierFlags.contains(.command) }
+}
+// Weak: the service holds the controller, which holds this closure.
+viewport.controller.onPick = { [weak viewport] result in
+    Task { @MainActor in viewport?.handlePick(result, scheme: toggles ? .xor : .replace) }
+}
+```
+
+On macOS the viewport picks as the button goes down, before a click can be told from a drag, so
+a drag that moves the camera also picks where it starts: from empty space it clears the set, and
+from a face it replaces the set with that face. The sample above does not change that. A host
+whose person builds a set and then turns the model should hold a pick until the button is
+released, and drop it if the pointer has moved.
+
+`pickedEntity(for:)` returns the entity a pick names and selects nothing, for a host that
+chooses among several candidates first, such as the results of a region pick. It is `nil`
+where the pick names none.
 
 ### Scalar fields
 
