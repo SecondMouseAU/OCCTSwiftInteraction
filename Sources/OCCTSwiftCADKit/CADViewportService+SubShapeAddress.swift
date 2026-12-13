@@ -105,9 +105,10 @@ extension CADViewportService {
     ///
     /// **An address that names nothing is skipped, not fatal.** The rest are applied, and the
     /// skipped ones come back, in the order given: an unknown body, an ordinal outside the body's
-    /// table, or a sub-shape a cap has removed. The scheme applies to what was found, so with
-    /// `.replace` and nothing found the selection is cleared, and with any other scheme nothing
-    /// changes. A hollow clipping plane removes nothing from a body, so a sub-shape behind one
+    /// table, a sub-shape a cap has removed, or one with nothing to describe a pick by (a face
+    /// with no bounding box). The scheme applies to what was found, so with `.replace` and nothing
+    /// found the selection is cleared, and with any other scheme nothing changes. A hollow clipping
+    /// plane removes nothing from a body, so a sub-shape behind one
     /// still selects, as does one on a hidden body (whose highlight lights nothing).
     @discardableResult
     public func select(_ addresses: [SubShapeAddress], scheme: SelectionScheme = .replace)

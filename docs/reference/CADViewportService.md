@@ -331,9 +331,9 @@ the body as loaded has no such sub-shape. The tables of the body as drawn stay i
 recut renumbers them, and nothing a host is given indexes them except a pick.
 
 **Invalid input is skipped, not fatal.** An address on a body this service has not loaded, with
-an ordinal outside the body's table (negative included), or naming a sub-shape a cap removed,
-selects nothing and comes back from `select(_ addresses:scheme:)`; the rest are applied. The scheme
-applies to what was found:
+an ordinal outside the body's table (negative included), or naming a sub-shape a cap removed or
+one with nothing to describe a pick by (a face with no bounding box), selects nothing and comes back
+from `select(_ addresses:scheme:)`; the rest are applied. The scheme applies to what was found:
 
 - An entry listed twice counts once, so `.xor` toggles it once.
 - `.replace` with nothing found clears the selection.
