@@ -135,6 +135,38 @@ struct CapRemeshFailureTests {
             service, .face, ofBody: "ref", lights: [Faces.plusYFromOne], "recapped")
     }
 
+    /// The marker and an escalation go through the same remap as the selection (#85), so the
+    /// fallback has to carry them too.
+    @MainActor
+    @Test(
+        "The marker and a pending escalation follow the body back to the uncut box",
+        arguments: Failure.allCases)
+    func markerAndEscalationFollowTheFallback(_ failure: Failure) throws {
+        guard let service = CADViewportService.withBoxes(ids: ["ref"]) else { return }
+        let planeID = service.addHalfCap()
+        let piece = try #require(
+            service.entity(.face, ofBody: "ref", at: Faces.plusYFromZero), "sanity check: capped")
+        service.setAgentAttention(piece, label: "this one")
+        service.beginPresenting(EscalationRequest(id: "which", entities: [piece], question: "?"))
+        service.capMesher = { _, _, _, _ in (nil, nil) }
+
+        switch failure {
+        case .recut:
+            let index = try #require(service.clippingPlanes.firstIndex { $0.id == planeID })
+            service.clippingPlanes[index].origin = SIMD3(1, 0, 0)
+        case .restore:
+            service.removeClippingPlane(id: planeID)
+        }
+
+        CapRecutSelectionTests.expectRefs(
+            service.agentAttention.map { [$0.ref] } ?? [], "the marker", in: service, .face,
+            ofBody: "ref", names: [Faces.plusY], "after the failure")
+        #expect(service.agentAttentionLabel == "this one")
+        CapRecutSelectionTests.expectRefs(
+            service.pendingEscalation?.entities.map(\.ref) ?? [], "the escalation", in: service,
+            .face, ofBody: "ref", names: [Faces.plusY], "after the failure")
+    }
+
     /// Guard: passes without the fix, which put back the mesh it hid.
     ///
     /// It fails a fix that puts back the whole uncut body even when no cut was ever installed.
