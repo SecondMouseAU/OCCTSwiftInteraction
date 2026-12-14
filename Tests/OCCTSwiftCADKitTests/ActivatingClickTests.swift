@@ -4,6 +4,7 @@
     import OCCTSwift
     import OCCTSwiftViewport
     import Testing
+    import os
 
     @testable import OCCTSwiftCADKit
 
@@ -98,6 +99,24 @@
 
             #expect(service.activatingClickDeadline != .distantFuture)
             #expect(service.activatingClickRelease == nil)
+        }
+
+        @Test("A watch let go off the main thread takes its observers with it")
+        func watchReleasedOffTheMainThread() async {
+            var releases = 0
+            let watch = OSAllocatedUnfairLock<ReleaseWatch?>(
+                uncheckedState: ReleaseWatch { releases += 1 })
+
+            // The only reference is the lock's, so `deinit` runs off the main thread.
+            await Task.detached { watch.withLock { $0 = nil } }.value
+            // The removal was queued on the main thread ahead of this.
+            await withCheckedContinuation { continuation in
+                DispatchQueue.main.async { continuation.resume() }
+            }
+            NotificationCenter.default.post(
+                name: NSMenu.didBeginTrackingNotification, object: NSMenu())
+
+            #expect(releases == 0)
         }
 
         @Test("An unanswered press expires after the release, for a clear that has no press")
