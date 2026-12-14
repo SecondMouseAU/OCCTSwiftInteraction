@@ -433,8 +433,9 @@ calls it for every primary mouse-down on the viewport, from a local event monito
 The press is remembered while the button is held and for half a second after it comes up, so it
 does not matter whether the pick arrives at the press or at the release
 ([Picks with a scheme](#picks-with-a-scheme)), or how long the button is held. The service watches
-for the release itself. The next mouse-down replaces a press that no pick answered, such as one
-that dragged.
+for the release itself, and takes a menu starting to track as one, since a context menu takes the
+mouse-up. So call it at the press: a call made after the button is up waits for the next release.
+The next mouse-down replaces a press that no pick answered, such as one that dragged.
 
 ### Scalar fields
 

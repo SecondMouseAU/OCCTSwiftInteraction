@@ -10,9 +10,8 @@
     /// The click that activates a window, with its empty pick at the press (OCCTSwiftViewport up
     /// to 1.3.8) and at the release (OCCTSwiftViewport#313).
     ///
-    /// Picks go through `controller.onPick`, releases through `NSApplication.sendEvent`, which
-    /// is what runs a local event monitor. `.serialized`, so one test's release cannot start the
-    /// clock on another's held press.
+    /// Releases go through `NSApplication.sendEvent`, which is what runs a local event monitor.
+    /// `.serialized`, so one test's release cannot start the clock on another's held press.
     @Suite("Activating click (OCCTSwiftInteraction#99)", .serialized)
     @MainActor
     struct ActivatingClickTests {
@@ -53,7 +52,8 @@
             try releaseButton()
             #expect(service.activatingClickDeadline != .distantFuture, "the release was seen")
             #expect(service.activatingClickRelease == nil)
-            await deliverEmptyPick(to: service)
+            // Not through `onPick`: its hop could let a loaded run outlast the window.
+            service.handlePick(nil)
 
             #expect(service.activatingClickDeadline == nil, "the pick was handled")
             #expect(service.selection.count == 1)
@@ -86,6 +86,18 @@
             #expect(service.activatingClickRelease == nil)
             await deliverEmptyPick(to: service)
             #expect(service.selection.isEmpty)
+        }
+
+        @Test("A menu that takes the release starts the clock too")
+        func menuTakesTheRelease() throws {
+            let service = try serviceWithSelection()
+
+            service.noteMouseDown(windowWasActive: false)
+            NotificationCenter.default.post(
+                name: NSMenu.didBeginTrackingNotification, object: NSMenu())
+
+            #expect(service.activatingClickDeadline != .distantFuture)
+            #expect(service.activatingClickRelease == nil)
         }
 
         @Test("An unanswered press expires after the release, for a clear that has no press")

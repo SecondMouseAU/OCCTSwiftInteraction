@@ -516,7 +516,7 @@ public final class CADViewportService {
 
     #if canImport(AppKit)
         /// Watches for the release of a held activating press.
-        @ObservationIgnored var activatingClickRelease: MouseUpWatch?
+        @ObservationIgnored var activatingClickRelease: ReleaseWatch?
     #endif
 
     // MARK: - Escalation state

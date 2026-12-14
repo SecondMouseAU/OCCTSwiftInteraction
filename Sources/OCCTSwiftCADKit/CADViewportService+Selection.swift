@@ -287,11 +287,15 @@ extension CADViewportService {
     /// nothing. On macOS the service watches for the release itself, so there is nothing to
     /// report at mouse-up.
     public func noteMouseDown(windowWasActive: Bool) {
-        // No time limit while the button is held: the pick may not come until the release.
-        activatingClickDeadline = windowWasActive ? nil : .distantFuture
         #if canImport(AppKit)
+            // No time limit while the button is held: the pick may not come until the release.
+            activatingClickDeadline = windowWasActive ? nil : .distantFuture
             activatingClickRelease =
-                windowWasActive ? nil : MouseUpWatch { [weak self] in self?.noteMouseUp() }
+                windowWasActive ? nil : ReleaseWatch { [weak self] in self?.noteMouseUp() }
+        #else
+            // Nothing here can watch for the release, so the clock starts at the press.
+            activatingClickDeadline =
+                windowWasActive ? nil : Date().addingTimeInterval(Self.activatingClickWindow)
         #endif
     }
 
