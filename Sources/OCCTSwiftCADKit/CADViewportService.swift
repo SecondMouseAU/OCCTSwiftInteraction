@@ -499,20 +499,25 @@ public final class CADViewportService {
             }
     }
 
-    // MARK: - Window-activation guard (OCCTSwiftInteraction#28)
+    // MARK: - Window-activation guard (OCCTSwiftInteraction#28, #99)
     //
     // Stored, so it stays in the core file. See `noteMouseDown(windowWasActive:)`.
 
-    /// How long an activating click's empty pick stays suppressible.
+    /// How long after the release an activating click's empty pick stays suppressible.
     ///
-    /// The GPU pick readback
-    /// lands within a frame or two of the mouse-down; this only bounds how long a stale
-    /// flag can survive if no pick ever arrives.
+    /// The pick comes just after the mouse-down (OCCTSwiftViewport up to 1.3.8) or at the
+    /// release (OCCTSwiftViewport#313); this only bounds how long an unanswered flag survives
+    /// once the button is up.
     static let activatingClickWindow: TimeInterval = 0.5
 
     /// When set, an empty pick delivered before this time is the click that merely activated
-    /// the window, and must not deselect.
+    /// the window, and must not deselect. `.distantFuture` while its button is held.
     var activatingClickDeadline: Date?
+
+    #if canImport(AppKit)
+        /// Watches for the release of a held activating press.
+        @ObservationIgnored var activatingClickRelease: ReleaseWatch?
+    #endif
 
     // MARK: - Escalation state
     //
