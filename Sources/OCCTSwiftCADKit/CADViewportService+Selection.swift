@@ -283,10 +283,28 @@ extension CADViewportService {
     /// A click on a window that was not key is the click that activates it, and the viewport
     /// delivers it as an ordinary pick. When it hits nothing, `handlePick` would read that as
     /// "empty space deselects". Recording the inactive window here lets that one empty pick be
-    /// ignored. A click on an already-active window changes nothing.
+    /// ignored, however long the button is held. A click on an already-active window changes
+    /// nothing. On macOS the service watches for the release itself, so there is nothing to
+    /// report at mouse-up.
     public func noteMouseDown(windowWasActive: Bool) {
-        activatingClickDeadline =
-            windowWasActive ? nil : Date().addingTimeInterval(Self.activatingClickWindow)
+        // No time limit while the button is held: the pick may not come until the release.
+        activatingClickDeadline = windowWasActive ? nil : .distantFuture
+        #if canImport(AppKit)
+            activatingClickRelease =
+                windowWasActive ? nil : MouseUpWatch { [weak self] in self?.noteMouseUp() }
+        #endif
+    }
+
+    /// Starts the clock on a held activating press.
+    ///
+    /// It must not clear the flag: the view's own `mouseUp`, which may be what delivers the
+    /// pick, has not run yet.
+    func noteMouseUp() {
+        #if canImport(AppKit)
+            activatingClickRelease = nil
+        #endif
+        guard activatingClickDeadline == .distantFuture else { return }
+        activatingClickDeadline = Date().addingTimeInterval(Self.activatingClickWindow)
     }
 
     /// A plain click: `handlePick(_:scheme:)` with `.replace`.

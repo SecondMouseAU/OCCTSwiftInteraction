@@ -402,15 +402,39 @@ viewport.controller.onPick = { [weak viewport] result in
 }
 ```
 
-On macOS the viewport picks as the button goes down, before a click can be told from a drag, so
-a drag that moves the camera also picks where it starts: from empty space it clears the set, and
-from a face it replaces the set with that face. The sample above does not change that. A host
-whose person builds a set and then turns the model should hold a pick until the button is
-released, and drop it if the pointer has moved.
+On macOS, when a pick arrives depends on the OCCTSwiftViewport release the host resolves. Up to
+1.3.8 it arrives as the button goes down, before a click can be told from a drag, so a drag that
+moves the camera also picks where it starts: from empty space it clears the set, and from a face
+it replaces the set with that face. The change for OCCTSwiftViewport#313, not in a release yet,
+publishes a click's pick at the release and none for a drag. The sample above works with both.
+
+On 1.3.8 and earlier, a host whose person builds a set and then turns the model can hold a pick
+until the button is released, and drop it if the pointer has moved. Such a hold must apply at once
+a pick that arrives with the button already up (`NSEvent.pressedMouseButtons`): under the newer
+timing a local monitor for the mouse-up has already run when the pick arrives.
 
 `pickedEntity(for:)` returns the entity a pick names and selects nothing, for a host that
 chooses among several candidates first, such as the results of a region pick. It is `nil`
 where the pick names none.
+
+### The click that activates a window
+
+```swift
+public func noteMouseDown(windowWasActive: Bool)
+```
+
+On macOS the click that brings a window forward also reaches the viewport as an ordinary pick,
+and over empty space it would clear the selection. `noteMouseDown(windowWasActive:)` records
+whether the window was key when the button went down, and the empty pick of a click on a window
+that was not is ignored. `CADViewportView` calls it. A host that embeds the Metal view by hand
+calls it for every primary mouse-down on the viewport, from a local event monitor for
+`.leftMouseDown`, where `window.isKeyWindow` still gives the answer from before the click.
+
+The press is remembered while the button is held and for half a second after it comes up, so it
+does not matter whether the pick arrives at the press or at the release
+([Picks with a scheme](#picks-with-a-scheme)), or how long the button is held. The service watches
+for the release itself. The next mouse-down replaces a press that no pick answered, such as one
+that dragged.
 
 ### Scalar fields
 
