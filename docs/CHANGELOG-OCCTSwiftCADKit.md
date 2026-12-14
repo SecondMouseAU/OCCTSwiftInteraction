@@ -12,14 +12,16 @@ before upgrading. Earlier history is in the pre-merge `OCCTSwiftCADKit` reposito
 
 ## Unreleased
 
+## 3.2.1 (2026-12-15)
+
 ### Fixed: an activating click held over empty space no longer clears the selection
 
 Closes [OCCTSwiftInteraction#99](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/99).
 
 The guard that stops the window-activating click deselecting (#28) ran out 0.5 s after the
 mouse-down, on the assumption that the click's pick arrives a frame or two after it. The change for
-[OCCTSwiftViewport#313](https://github.com/SecondMouseAU/OCCTSwiftViewport/issues/313), not in a
-release yet, publishes a macOS click's pick at the release instead, so a click held longer than
+[OCCTSwiftViewport#313](https://github.com/SecondMouseAU/OCCTSwiftViewport/issues/313), which follows
+1.3.8, publishes a macOS click's pick at the release instead, so a click held longer than
 that would have cleared the selection. The guard now has no time limit while the button is held
 and starts its 0.5 s at the release, so it works whichever way the pick is timed. No API change:
 `noteMouseDown(windowWasActive:)` watches for the release itself on macOS, so a host that calls it

@@ -86,7 +86,7 @@ OCCTSwiftAIS is a product of the OCCTSwiftInteraction package. Add the package t
 `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/SecondMouseAU/OCCTSwiftInteraction.git", from: "3.2.0"),
+.package(url: "https://github.com/SecondMouseAU/OCCTSwiftInteraction.git", from: "3.2.1"),
 ```
 
 Then add `.product(name: "OCCTSwiftAIS", package: "OCCTSwiftInteraction")` to your target.

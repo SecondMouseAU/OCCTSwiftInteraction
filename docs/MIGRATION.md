@@ -43,7 +43,7 @@ occtDep("OCCTSwiftAIS",   from: "1.3.2"),
 occtDep("OCCTSwiftCADKit", from: "1.1.2"),
 
 // after
-occtDep("OCCTSwiftInteraction", from: "3.2.0"),
+occtDep("OCCTSwiftInteraction", from: "3.2.1"),
 ```
 
 Then update the `package:` label on each product you use. The product names are unchanged; only the
@@ -66,7 +66,7 @@ not picked up.
 ## Source changes since the old packages
 
 The old version lines ended at `OCCTSwiftTools` 1.6.4, `OCCTSwiftAIS` 1.3.2 and `OCCTSwiftCADKit`
-1.1.2. Moving from those to 3.2.0 crosses these changes, each recorded in its target's changelog:
+1.1.2. Moving from those to 3.2.1 crosses these changes, each recorded in its target's changelog:
 
 - **`OCCTSwiftCADKit`: deprecated API removed in 2.0.0.** `loadedShape`, `selected`,
   `selectedFace`, `selectionSummary`, the `SelectionSummary` type name (now

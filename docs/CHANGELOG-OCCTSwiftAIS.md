@@ -9,6 +9,10 @@ Most recent first. Breaking changes and deprecations documented here.
 
 ## Unreleased
 
+## 3.2.1 (2026-12-15)
+
+No API or behaviour change in this target. The requirements are those of 3.1.0.
+
 ## 3.2.0 (2026-12-14)
 
 No API or behaviour change in this target. The requirements are those of 3.1.0.
