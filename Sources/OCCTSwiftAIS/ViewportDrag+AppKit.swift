@@ -86,14 +86,16 @@
         private func begin(_ event: NSEvent) {
             // A press whose release went elsewhere, to a context menu for one.
             finish()
-            // Only a press AppKit hands to the Metal view is one the viewport would drag with: not
-            // one on the navigation cube, or on a control laid over the viewport.
-            guard let window = event.window,
+            // The monitor runs before AppKit holds anything back, so this claims only a press
+            // AppKit will hand to a Metal view: not one on the navigation cube, on a control laid
+            // over the viewport, on a disabled view, under a sheet, or one that only activates the
+            // window.
+            guard let window = event.window, window.attachedSheet == nil,
                 let root = window.contentView?.superview ?? window.contentView,
-                root.hitTest(event.locationInWindow) is MTKView
+                let metalView = root.hitTest(event.locationInWindow) as? MTKView,
+                !activatesOnly(window, metalView, event)
             else { return }
-            let candidates = views.allObjects
-                .filter { $0.window === window }
+            let candidates = Self.captures(of: metalView, under: root)
                 .sorted { ($0.drag?.priority ?? 0) > ($1.drag?.priority ?? 0) }
             for view in candidates {
                 let start = view.convert(event.locationInWindow, from: nil)
@@ -104,6 +106,33 @@
                 if drag.minimumDistance <= 0 { report(start) }
                 return
             }
+        }
+
+        /// Whether the click only makes `window` key, so that AppKit does not hand it to `view`.
+        private func activatesOnly(_ window: NSWindow, _ view: NSView, _ event: NSEvent) -> Bool {
+            window.canBecomeKey && !window.isKeyWindow && !view.acceptsFirstMouse(for: event)
+        }
+
+        /// The capture views whose viewport `metalView` is: those drawn below it, with no other
+        /// Metal view between.
+        ///
+        /// `.background` lays a capture view under its modified view, and subviews are ordered
+        /// back to front, so the next Metal view in that order is the modified one, not another
+        /// viewport inset or stacked over it.
+        private static func captures(
+            of metalView: MTKView, under root: NSView
+        ) -> [ViewportDragView] {
+            var captures: [ViewportDragView] = []
+            func reaches(_ view: NSView) -> Bool {
+                if view === metalView { return true }
+                if let capture = view as? ViewportDragView {
+                    captures.append(capture)
+                } else if view is MTKView {
+                    captures.removeAll()
+                }
+                return view.subviews.contains(where: reaches)
+            }
+            return reaches(root) ? captures : []
         }
 
         private func move(_ event: NSEvent) -> Bool {

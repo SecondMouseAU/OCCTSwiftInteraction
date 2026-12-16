@@ -189,7 +189,10 @@ macOS `.attachAreaSelection(_:)` and
 mouse events, through one local event monitor, and keep it from the window:
 
 - A press is claimed only if AppKit hands it to a Metal view, so the navigation cube, and a control
-  laid over the viewport, keep their own drags.
+  laid over the viewport, keep their own drags. Nothing is claimed on a disabled viewport, under a
+  sheet, or with a click that only makes its window key.
+- Apply the modifier to the viewport itself. It claims drags on that viewport only, not on another
+  one inset or stacked over it.
 - Area selection claims a press whenever the tool is not `.navigate`; a manipulator claims one on a
   handle. With both on one view, a handle wins.
 - The viewport still gets the press, and the release of one that travelled under 3 points, so a

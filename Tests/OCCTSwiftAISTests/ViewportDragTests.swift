@@ -11,11 +11,18 @@
     @testable import OCCTSwiftAIS
 
     /// A window nobody sees or can type into, that records the events that reach it.
+    ///
+    /// It cannot become key unless `keyable`, so AppKit hands it every click. `keyable`, it is a
+    /// window that is not yet key.
     private final class HiddenWindow: NSWindow {
         var received: [NSEvent.EventType] = []
+        var keyable = false
+        /// Stands in for a sheet over the window, without showing one.
+        var attached: NSWindow?
 
-        override var canBecomeKey: Bool { false }
+        override var canBecomeKey: Bool { keyable }
         override var canBecomeMain: Bool { false }
+        override var attachedSheet: NSWindow? { attached }
 
         override func sendEvent(_ event: NSEvent) {
             received.append(event.type)
@@ -41,6 +48,7 @@
 
         init(
             inertia: Bool = false,
+            takesPresses: Bool = true,
             _ modified: (AnyView, InteractiveContext, OCCTSwiftTools.InteractiveObject) -> AnyView
         ) async throws {
             var configuration = ViewportConfiguration.cad
@@ -70,16 +78,22 @@
 
             // The renderer, and with it the Metal view, arrive once SwiftUI has laid out.
             let centre = CGPoint(x: Self.size.width / 2, y: Self.size.height / 2)
-            for _ in 0..<200 where !(hitView(at: centre) is MTKView) {
+            for _ in 0..<200 where !hasMetalView(window.contentView) {
                 try await Task.sleep(for: .milliseconds(20))
             }
-            try #require(hitView(at: centre) is MTKView)
+            try #require(hasMetalView(window.contentView))
+            try #require((hitView(at: centre) is MTKView) == takesPresses)
             try #require(abs(context.viewport.lastAspectRatio - 4.0 / 3.0) < 0.001)
         }
 
         func close() {
             window.orderOut(nil)
             window.contentView = nil
+        }
+
+        private func hasMetalView(_ view: NSView?) -> Bool {
+            guard let view else { return false }
+            return view is MTKView || view.subviews.contains(where: hasMetalView)
         }
 
         private func hitView(at point: CGPoint) -> NSView? {
@@ -249,12 +263,14 @@
         @Test("With .navigate, a drag turns the camera as it does with no modifier")
         func navigateDrag() async throws {
             var rotations: [simd_quatf] = []
+            var still = simd_quatf()
             for attached in [false, true] {
                 let stage = try await Stage { viewport, context, _ in
                     let area = AreaSelectionController(context: context)
                     return attached ? AnyView(viewport.attachAreaSelection(area)) : viewport
                 }
                 defer { stage.close() }
+                still = stage.viewport.cameraState.rotation
                 let start = CGPoint(x: 100, y: 100)
                 try stage.press(start)
                 try stage.move(from: start, through: [CGPoint(x: 160, y: 140)])
@@ -264,6 +280,7 @@
                 #expect(stage.window.received.filter { $0 == .leftMouseDragged }.count == 4)
                 #expect(stage.context.selection.subshapes.isEmpty)
             }
+            #expect(simd_length(rotations[0].vector - still.vector) > 0.01, "it turned")
             #expect(simd_length(rotations[0].vector - rotations[1].vector) < 1e-5)
         }
 
@@ -302,6 +319,133 @@
             #expect(stage.viewport.cameraState.rotation != camera.rotation)
             #expect(stage.window.received.filter { $0 == .leftMouseDragged }.count == 4)
             #expect(stage.context.selection.subshapes.isEmpty)
+        }
+
+        /// A second context showing the same box from the same camera.
+        private func secondContext() throws -> InteractiveContext {
+            let context = InteractiveContext(viewport: ViewportController(configuration: .cad))
+            context.display(try #require(Shape.box(width: 2, height: 2, depth: 2)))
+            context.selectionMode = [.vertex]
+            return context
+        }
+
+        private func viewport(of context: InteractiveContext) -> MetalViewportView {
+            MetalViewportView(
+                controller: context.viewport,
+                bodies: Binding(get: { context.bodies }, set: { context.bodies = $0 }))
+        }
+
+        @Test("A second viewport inset over the modified one keeps its own drags")
+        func insetViewport() async throws {
+            let other = try secondContext()
+            let inset = viewport(of: other).frame(width: 120, height: 90)
+            let stage = try await Stage { viewport, context, _ in
+                context.selectionMode = [.vertex]
+                let area = AreaSelectionController(context: context)
+                area.tool = .rectangle
+                // The inset is part of the modified view, so only the router can tell them apart.
+                return AnyView(
+                    viewport
+                        .overlay(alignment: .topLeading) { inset }
+                        .attachAreaSelection(area))
+            }
+            defer { stage.close() }
+            let camera = stage.viewport.cameraState
+            let insetCamera = other.viewport.cameraState
+
+            try stage.drag(from: CGPoint(x: 10, y: 10), to: CGPoint(x: 110, y: 80))
+
+            #expect(other.viewport.cameraState.rotation != insetCamera.rotation)
+            #expect(stage.viewport.cameraState.rotation == camera.rotation)
+            #expect(stage.context.selection.subshapes.isEmpty)
+            #expect(other.selection.subshapes.isEmpty)
+
+            // Off the inset the rectangle has the drag.
+            try stage.drag(from: CGPoint(x: 130, y: 2), to: CGPoint(x: 398, y: 298))
+            #expect(!stage.context.selection.subshapes.isEmpty)
+        }
+
+        @Test("Of two modified viewports, one on the other, the upper one selects")
+        func stackedViewports() async throws {
+            for stageOnTop in [true, false] {
+                let other = try secondContext()
+                let otherView = viewport(of: other)
+                let stage = try await Stage { viewport, context, _ in
+                    context.selectionMode = [.vertex]
+                    let area = AreaSelectionController(context: context)
+                    area.tool = .rectangle
+                    let otherArea = AreaSelectionController(context: other)
+                    otherArea.tool = .rectangle
+                    let mine = viewport.attachAreaSelection(area)
+                    let theirs = otherView.attachAreaSelection(otherArea)
+                    return stageOnTop
+                        ? AnyView(
+                            ZStack {
+                                theirs
+                                mine
+                            })
+                        : AnyView(
+                            ZStack {
+                                mine
+                                theirs
+                            })
+                }
+                defer { stage.close() }
+
+                try stage.drag(from: CGPoint(x: 2, y: 2), to: CGPoint(x: 398, y: 298))
+
+                let (upper, lower) =
+                    stageOnTop ? (stage.context, other) : (other, stage.context)
+                #expect(!upper.selection.subshapes.isEmpty)
+                #expect(lower.selection.subshapes.isEmpty)
+            }
+        }
+
+        @Test("No drag starts under a sheet, or with the click that activates a window")
+        func pressesAppKitHoldsBack() async throws {
+            for underSheet in [true, false] {
+                let (stage, area) = try await areaStage(tool: .rectangle)
+                defer { stage.close() }
+                if underSheet {
+                    let sheet = NSWindow()
+                    sheet.isReleasedWhenClosed = false
+                    stage.window.attached = sheet
+                } else {
+                    stage.window.keyable = true
+                    try #require(!stage.window.isKeyWindow)
+                }
+
+                try stage.press(CGPoint(x: 2, y: 2))
+                try stage.move(from: CGPoint(x: 2, y: 2), through: [CGPoint(x: 398, y: 298)])
+                #expect(area.dragPoints.isEmpty)
+                try stage.release(CGPoint(x: 398, y: 298))
+
+                #expect(stage.context.selection.subshapes.isEmpty)
+            }
+        }
+
+        @Test("A disabled viewport starts no drag, however it is disabled")
+        func disabledViewport() async throws {
+            for disabledOutside in [true, false] {
+                var controller: AreaSelectionController?
+                let stage = try await Stage(takesPresses: false) { viewport, context, _ in
+                    context.selectionMode = [.vertex]
+                    let area = AreaSelectionController(context: context)
+                    area.tool = .rectangle
+                    controller = area
+                    return disabledOutside
+                        ? AnyView(viewport.attachAreaSelection(area).disabled(true))
+                        : AnyView(viewport.disabled(true).attachAreaSelection(area))
+                }
+                defer { stage.close() }
+
+                try stage.press(CGPoint(x: 2, y: 2))
+                try stage.move(from: CGPoint(x: 2, y: 2), through: [CGPoint(x: 398, y: 298)])
+                #expect(try #require(controller).dragPoints.isEmpty)
+                try stage.release(CGPoint(x: 398, y: 298))
+
+                #expect(stage.context.selection.subshapes.isEmpty)
+            }
         }
 
         @Test("A handle drag moves the widget as far as the pointer, and the camera stays")
