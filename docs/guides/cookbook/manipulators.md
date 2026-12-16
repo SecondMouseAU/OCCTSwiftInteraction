@@ -50,10 +50,11 @@ rot.install(in: ais)
 
 ## SwiftUI integration
 
-`.attachManipulator(_:)` wraps a viewport view with a `.highPriorityGesture(DragGesture)` that
-hit-tests the widget on touch-down, drives its drag when a handle was grabbed, and otherwise forwards
-the gesture to the camera (orbit). The widget must already be `install(in:)`-ed — the modifier reads
-`widget.context` to find the viewport.
+`.attachManipulator(_:)` wraps a viewport view with drag handling that hit-tests the widget on
+touch-down and drives its drag when a handle was grabbed; any other drag moves the camera. It is a
+`.highPriorityGesture(DragGesture)` on iOS and uses AppKit's mouse events on macOS (see
+[The drag on macOS](../../reference/AreaSelection.md#the-drag-on-macos)). The widget must already be
+`install(in:)`-ed: the modifier reads `widget.context` to find the viewport.
 
 ```swift
 import SwiftUI

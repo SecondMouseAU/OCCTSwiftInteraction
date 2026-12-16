@@ -9,7 +9,7 @@ Rectangle and lasso (freeform polygon) area selection, plus the SwiftUI drag-ges
 
 ## Topics
 
-- [AreaSelectionMode](#areaselectionmode) · [SelectionScheme](#selectionscheme) · [InteractiveContext.selectRectangle(from:to:mode:scheme:viewportSize:)](#interactivecontextselectrectanglefromtomodeschemeviewportsize) · [InteractiveContext.selectPolygon(_:mode:scheme:viewportSize:)](#interactivecontextselectpolygon_modeschemeviewportsize) · [AreaSelectionTool](#areaselectiontool) · [AreaSelectionController](#areaselectioncontroller) · [attachAreaSelection(_:)](#attachareaselection_)
+- [AreaSelectionMode](#areaselectionmode) · [SelectionScheme](#selectionscheme) · [InteractiveContext.selectRectangle(from:to:mode:scheme:viewportSize:)](#interactivecontextselectrectanglefromtomodeschemeviewportsize) · [InteractiveContext.selectPolygon(_:mode:scheme:viewportSize:)](#interactivecontextselectpolygon_modeschemeviewportsize) · [AreaSelectionTool](#areaselectiontool) · [AreaSelectionController](#areaselectioncontroller) · [attachAreaSelection(_:)](#attachareaselection_) · [The drag on macOS](#the-drag-on-macos)
 
 ---
 
@@ -162,11 +162,11 @@ public extension View {
 }
 ```
 
-Wraps a viewport view with a `.highPriorityGesture(DragGesture)` (mirroring
-`ManipulatorWidget`/`attachManipulator(_:)`'s exact architecture) plus a live rubber-band (rectangle)
-or lasso outline drawn as a plain SwiftUI overlay — OCCTSwiftViewport's `MetalViewportView` has no
-content-injection point of its own, so the overlay is composited from outside it, the same way the
-manipulator's gesture layer is.
+Wraps a viewport view with drag handling for the current tool, plus a live rubber-band (rectangle)
+or lasso outline drawn as a plain SwiftUI overlay (OCCTSwiftViewport's `MetalViewportView` has no
+content-injection point of its own, so the overlay is composited from outside it). On iOS the drag is
+a `.highPriorityGesture(DragGesture)`; on macOS it is taken from AppKit's mouse events, as
+[below](#the-drag-on-macos).
 
 - **Example:**
 
@@ -174,3 +174,30 @@ manipulator's gesture layer is.
 MetalViewportView(controller: ais.viewport, bodies: $ais.bodies)
     .attachAreaSelection(controller)
 ```
+
+---
+
+## The drag on macOS
+
+`MetalViewportView` orbits from AppKit's mouse events
+([OCCTSwiftViewport#127](https://github.com/SecondMouseAU/OCCTSwiftViewport/issues/127)), which the
+priority of a SwiftUI gesture does not reach: under a `.highPriorityGesture(DragGesture)` the camera
+still orbited, and a rectangle was applied to a view that had turned beneath it
+([OCCTSwiftInteraction#102](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/102)). So on
+macOS `.attachAreaSelection(_:)` and
+[`.attachManipulator(_:)`](Manipulators.md#attachmanipulator_-swiftui) take their drag from those
+mouse events, through one local event monitor, and keep it from the window:
+
+- A press is claimed only if AppKit hands it to a Metal view, so the navigation cube, and a control
+  laid over the viewport, keep their own drags.
+- Area selection claims a press whenever the tool is not `.navigate`; a manipulator claims one on a
+  handle. With both on one view, a handle wins.
+- The viewport still gets the press, and the release of one that travelled under 3 points, so a
+  click picks as it does without the modifier. It gets nothing else of a claimed drag.
+- While a select tool is on, every left drag on the viewport selects, whatever modifier keys are
+  held. Scroll, pinch and rotate still reach the viewport.
+
+With OCCTSwiftViewport 1.3.8 and earlier the viewport picks as the button goes down
+([OCCTSwiftViewport#313](https://github.com/SecondMouseAU/OCCTSwiftViewport/issues/313)), so a drag
+that starts on something selectable first replaces the selection with it, and `.add`, `.remove` and
+`.xor` then work on that one pick. `.replace`, the default, is unaffected.
