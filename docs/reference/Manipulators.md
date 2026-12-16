@@ -190,9 +190,11 @@ widget.reset()
 
 ## attachManipulator(_:) (SwiftUI)
 
-A `View` modifier (`Manipulator+SwiftUI.swift`) that wraps a viewport view with a
-`.highPriorityGesture(DragGesture)`. It hit-tests the widget on touch-down, drives its drag when a
-handle was grabbed, and otherwise forwards the gesture to the camera (orbit). The widget must already
+A `View` modifier (`Manipulator+SwiftUI.swift`) that wraps a viewport view with drag handling. It
+hit-tests the widget on touch-down and drives its drag when a handle was grabbed; any other drag moves
+the camera. On iOS it is a `.highPriorityGesture(DragGesture)` that forwards such a drag to the camera
+(orbit). On macOS a handle's drag is taken from AppKit's mouse events, and every other drag stays the
+viewport's own: see [The drag on macOS](AreaSelection.md#the-drag-on-macos). The widget must already
 be `install(in:)`-ed.
 
 ```swift

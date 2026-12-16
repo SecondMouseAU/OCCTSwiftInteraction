@@ -14,7 +14,7 @@ public enum AreaSelectionTool: Sendable, Equatable {
     case lasso
 }
 
-/// Drag-gesture state for rectangle/lasso area selection.
+/// Drag state for rectangle/lasso area selection.
 ///
 /// Bind one to a viewport view via `.attachAreaSelection(_:)`.
 @MainActor
@@ -25,7 +25,7 @@ public final class AreaSelectionController: ObservableObject {
     public var mode: AreaSelectionMode = .enclosed
     public var scheme: SelectionScheme = .replace
 
-    /// Current drag path, in the gesture-receiving view's local coordinates
+    /// Current drag path, in the modified view's local coordinates
     /// (top-left origin, Y-down, same as `DragGesture's` own locations).
     ///
     /// `[start, current]` while dragging a rectangle; the full point sequence
@@ -111,34 +111,63 @@ final class AreaSelectionGestureCoordinator {
 struct AreaSelectionGestureModifier: ViewModifier {
     @ObservedObject var controller: AreaSelectionController
     @State private var coordinator: AreaSelectionGestureCoordinator?
-    @State private var viewSize: CGSize = .zero
 
-    func body(content: Content) -> some View {
-        content
-            .background(
-                GeometryReader { geo in
-                    Color.clear
-                        .onAppear { viewSize = geo.size }
-                        .onChange(of: geo.size) { _, new in viewSize = new }
-                }
+    #if os(macOS)
+        func body(content: Content) -> some View {
+            content
+                .background(ViewportDragCapture(drag: viewportDrag))
+                .overlay(rubberBandOverlay.allowsHitTesting(false))
+        }
+
+        // Not a SwiftUI gesture: the viewport would orbit under it. See `ViewportDragRouter`.
+        private var viewportDrag: ViewportDrag {
+            ViewportDrag(
+                priority: 0,
+                // Short of this the press is a click, which the viewport picks.
+                minimumDistance: ViewportDragRouter.clickThreshold,
+                viewport: controller.context.viewport,
+                claims: { _, _ in controller.tool != .navigate },
+                changed: { start, location, viewSize in
+                    coordinator(for: controller).onChanged(
+                        location: location, startLocation: start,
+                        translation: CGSize(
+                            width: location.x - start.x, height: location.y - start.y),
+                        in: viewSize
+                    )
+                },
+                ended: { coordinator?.onEnded() }
             )
-            .overlay(rubberBandOverlay.allowsHitTesting(false))
-            .highPriorityGesture(dragGesture)
-    }
+        }
+    #else
+        @State private var viewSize: CGSize = .zero
 
-    private var dragGesture: some Gesture {
-        DragGesture(minimumDistance: 2)
-            .onChanged { value in
-                let coord = coordinator(for: controller)
-                coord.onChanged(
-                    location: value.location, startLocation: value.startLocation,
-                    translation: value.translation, in: viewSize
+        func body(content: Content) -> some View {
+            content
+                .background(
+                    GeometryReader { geo in
+                        Color.clear
+                            .onAppear { viewSize = geo.size }
+                            .onChange(of: geo.size) { _, new in viewSize = new }
+                    }
                 )
-            }
-            .onEnded { _ in
-                coordinator?.onEnded()
-            }
-    }
+                .overlay(rubberBandOverlay.allowsHitTesting(false))
+                .highPriorityGesture(dragGesture)
+        }
+
+        private var dragGesture: some Gesture {
+            DragGesture(minimumDistance: 2)
+                .onChanged { value in
+                    let coord = coordinator(for: controller)
+                    coord.onChanged(
+                        location: value.location, startLocation: value.startLocation,
+                        translation: value.translation, in: viewSize
+                    )
+                }
+                .onEnded { _ in
+                    coordinator?.onEnded()
+                }
+        }
+    #endif
 
     private func coordinator(for controller: AreaSelectionController)
         -> AreaSelectionGestureCoordinator

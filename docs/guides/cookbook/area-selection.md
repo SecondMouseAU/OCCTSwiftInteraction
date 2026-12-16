@@ -108,6 +108,9 @@ explicit, app-driven choice (a "select tool" toggle, same idea as any CAD app's 
 tool switch) rather than a modifier key, since there's no geometry hit-test to arbitrate a drag's
 intent the way `ManipulatorWidget` uses for gizmo handles.
 
+On macOS the drag comes from AppKit's mouse events rather than a SwiftUI gesture, so that the camera
+stays still while you select: see [The drag on macOS](../../reference/AreaSelection.md#the-drag-on-macos).
+
 While dragging, a semi-transparent rubber-band rectangle or lasso outline tracks the gesture; it's
 drawn as a plain SwiftUI overlay stacked on top of the viewport (OCCTSwiftViewport's `MetalViewportView`
 has no content-injection point of its own for this), so no renderer changes were needed.
