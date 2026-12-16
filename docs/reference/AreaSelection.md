@@ -188,9 +188,9 @@ macOS `.attachAreaSelection(_:)` and
 [`.attachManipulator(_:)`](Manipulators.md#attachmanipulator_-swiftui) take their drag from those
 mouse events, through one local event monitor, and keep it from the window:
 
-- A press is claimed only if AppKit hands it to a Metal view, so the navigation cube, and a control
-  laid over the viewport, keep their own drags. Nothing is claimed on a disabled viewport, under a
-  sheet, or with a click that only makes its window key.
+- A press is claimed only if AppKit hands it to a viewport's Metal view, so the navigation cube, and
+  a control laid over the viewport, keep their own drags. Nothing is claimed on a disabled viewport,
+  under a sheet or another window's modal session, or with a click that only makes its window key.
 - Apply the modifier to the viewport itself. It claims drags on that viewport only, not on another
   one inset or stacked over it.
 - Area selection claims a press whenever the tool is not `.navigate`; a manipulator claims one on a

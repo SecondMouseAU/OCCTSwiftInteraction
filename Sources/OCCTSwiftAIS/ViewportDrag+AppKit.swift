@@ -47,6 +47,8 @@
         private let views = NSHashTable<ViewportDragView>.weakObjects()
         private var monitor: Any?
         private var press: Press?
+        /// `NSApplication.modalWindow`; a test stands in for it, rather than run a modal session.
+        var modalWindow: () -> NSWindow? = { NSApplication.shared.modalWindow }
 
         func add(_ view: ViewportDragView) {
             views.add(view)
@@ -87,15 +89,15 @@
             // A press whose release went elsewhere, to a context menu for one.
             finish()
             // The monitor runs before AppKit holds anything back, so this claims only a press
-            // AppKit will hand to a Metal view: not one on the navigation cube, on a control laid
-            // over the viewport, on a disabled view, under a sheet, or one that only activates the
-            // window.
-            guard let window = event.window, window.attachedSheet == nil,
+            // AppKit will hand to a viewport: not one on the navigation cube, on a control laid
+            // over the viewport, on a disabled view, under a sheet or a modal session, or one
+            // that only activates the window.
+            guard let window = event.window, !isHeldBack(window),
                 let root = window.contentView?.superview ?? window.contentView,
-                let metalView = root.hitTest(event.locationInWindow) as? MTKView,
-                !activatesOnly(window, metalView, event)
+                let target = root.hitTest(event.locationInWindow), Self.isViewport(target),
+                !activatesOnly(window, target, event)
             else { return }
-            let candidates = Self.captures(of: metalView, under: root)
+            let candidates = Self.captures(of: target, under: root)
                 .sorted { ($0.drag?.priority ?? 0) > ($1.drag?.priority ?? 0) }
             for view in candidates {
                 let start = view.convert(event.locationInWindow, from: nil)
@@ -108,26 +110,38 @@
             }
         }
 
+        /// Whether a sheet, or another window's modal session, keeps clicks from `window`.
+        private func isHeldBack(_ window: NSWindow) -> Bool {
+            if window.attachedSheet != nil { return true }
+            guard let modal = modalWindow() else { return false }
+            return modal !== window && window.sheetParent !== modal && !window.worksWhenModal
+        }
+
+        /// Whether `view` is the Metal view of a `MetalViewportView`.
+        private static func isViewport(_ view: NSView) -> Bool {
+            (view as? MTKView)?.delegate is ViewportRenderer
+        }
+
         /// Whether the click only makes `window` key, so that AppKit does not hand it to `view`.
         private func activatesOnly(_ window: NSWindow, _ view: NSView, _ event: NSEvent) -> Bool {
             window.canBecomeKey && !window.isKeyWindow && !view.acceptsFirstMouse(for: event)
         }
 
-        /// The capture views whose viewport `metalView` is: those drawn below it, with no other
-        /// Metal view between.
+        /// The capture views whose viewport `target` is: those drawn below it, with no other
+        /// viewport between.
         ///
         /// `.background` lays a capture view under its modified view, and subviews are ordered
-        /// back to front, so the next Metal view in that order is the modified one, not another
-        /// viewport inset or stacked over it.
+        /// back to front, so the next viewport in that order is the modified one, not another
+        /// inset or stacked over it.
         private static func captures(
-            of metalView: MTKView, under root: NSView
+            of target: NSView, under root: NSView
         ) -> [ViewportDragView] {
             var captures: [ViewportDragView] = []
             func reaches(_ view: NSView) -> Bool {
-                if view === metalView { return true }
+                if view === target { return true }
                 if let capture = view as? ViewportDragView {
                     captures.append(capture)
-                } else if view is MTKView {
+                } else if isViewport(view) {
                     captures.removeAll()
                 }
                 return view.subviews.contains(where: reaches)

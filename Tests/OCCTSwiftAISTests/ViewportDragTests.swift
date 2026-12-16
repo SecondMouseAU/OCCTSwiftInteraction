@@ -43,6 +43,8 @@
         let object: OCCTSwiftTools.InteractiveObject
         let window: HiddenWindow
         private var time: TimeInterval = 1
+        /// The modifier keys held during the events sent from here on.
+        var modifiers: NSEvent.ModifierFlags = []
 
         var viewport: ViewportController { context.viewport }
 
@@ -108,7 +110,8 @@
             time += 0.02
             let event = try #require(
                 NSEvent.mouseEvent(
-                    with: type, location: windowPoint(point), modifierFlags: [], timestamp: time,
+                    with: type, location: windowPoint(point), modifierFlags: modifiers,
+                    timestamp: time,
                     windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1,
                     pressure: type == .leftMouseUp ? 0 : 1))
             NSApplication.shared.sendEvent(event)
@@ -165,6 +168,33 @@
         func topCorner() throws -> CGPoint {
             try #require(try corners().min { $0.y < $1.y })
         }
+    }
+
+    /// An AppKit control that counts the drags it is given.
+    private final class DragCounter: NSView {
+        var drags = 0
+
+        override func mouseDown(with event: NSEvent) {}
+        override func mouseDragged(with event: NSEvent) { drags += 1 }
+    }
+
+    private struct OverlaidControl: NSViewRepresentable {
+        let view: DragCounter
+
+        func makeNSView(context: Context) -> DragCounter { view }
+        func updateNSView(_ view: DragCounter, context: Context) {}
+    }
+
+    /// Whether constructed events drive SwiftUI gestures: they do on macOS 27.
+    ///
+    /// On the CI runner's macOS 26.7 they drive none, with these modifiers or without.
+    private let swiftUIGesturesRespond = ProcessInfo.processInfo.isOperatingSystemAtLeast(
+        OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0))
+
+    /// A Metal view that is nobody's viewport.
+    private struct BareMetalView: NSViewRepresentable {
+        func makeNSView(context: Context) -> MTKView { MTKView() }
+        func updateNSView(_ view: MTKView, context: Context) {}
     }
 
     @Suite("Viewport drags on macOS", .serialized)
@@ -286,8 +316,41 @@
 
         @Test("A drag from the navigation cube, or a control laid over the viewport, is left to it")
         func overlaidControl() async throws {
+            let control = DragCounter()
+            let stage = try await Stage { viewport, context, _ in
+                context.selectionMode = [.vertex]
+                let area = AreaSelectionController(context: context)
+                area.tool = .rectangle
+                return AnyView(
+                    viewport
+                        .overlay(alignment: .topLeading) {
+                            OverlaidControl(view: control).frame(width: 60, height: 60)
+                        }
+                        .attachAreaSelection(area))
+            }
+            defer { stage.close() }
+
+            try stage.drag(from: CGPoint(x: 30, y: 30), to: CGPoint(x: 390, y: 290))
+
+            #expect(control.drags == 4)
+            #expect(stage.context.selection.subshapes.isEmpty)
+
+            // The navigation cube, bottom trailing.
+            stage.window.received = []
+            try stage.drag(from: CGPoint(x: 340, y: 240), to: CGPoint(x: 20, y: 20))
+            #expect(stage.window.received.filter { $0 == .leftMouseDragged }.count == 4)
+            #expect(stage.window.received.last == .leftMouseUp)
+            #expect(stage.context.selection.subshapes.isEmpty)
+        }
+
+        @Test(
+            "SwiftUI gestures over the viewport still work after a claimed drag",
+            .enabled(if: swiftUIGesturesRespond, "constructed events drive no SwiftUI gesture here")
+        )
+        func gesturesAfterAClaimedDrag() async throws {
             var changes = 0
             let stage = try await Stage { viewport, context, _ in
+                context.selectionMode = [.vertex]
                 let area = AreaSelectionController(context: context)
                 area.tool = .rectangle
                 return AnyView(
@@ -299,25 +362,19 @@
                         .attachAreaSelection(area))
             }
             defer { stage.close() }
-            // A claimed drag first: its release, kept from the window, leaves no gesture stuck.
+            // Its release is kept from the window, and must leave no gesture stuck.
             try stage.drag(from: CGPoint(x: 100, y: 100), to: CGPoint(x: 300, y: 200))
+            try #require(!stage.context.selection.subshapes.isEmpty)
             #expect(changes == 0)
             stage.context.clearSelection()
-            stage.window.received = []
 
             try stage.drag(from: CGPoint(x: 30, y: 30), to: CGPoint(x: 390, y: 290))
-
             #expect(changes > 0)
-            #expect(stage.window.received.filter { $0 == .leftMouseDragged }.count == 4)
-            #expect(stage.window.received.last == .leftMouseUp)
             #expect(stage.context.selection.subshapes.isEmpty)
 
-            // The navigation cube, bottom trailing: it orbits, and nothing is selected.
             let camera = stage.viewport.cameraState
-            stage.window.received = []
             try stage.drag(from: CGPoint(x: 340, y: 240), to: CGPoint(x: 20, y: 20))
             #expect(stage.viewport.cameraState.rotation != camera.rotation)
-            #expect(stage.window.received.filter { $0 == .leftMouseDragged }.count == 4)
             #expect(stage.context.selection.subshapes.isEmpty)
         }
 
@@ -398,6 +455,65 @@
                     stageOnTop ? (stage.context, other) : (other, stage.context)
                 #expect(!upper.selection.subshapes.isEmpty)
                 #expect(lower.selection.subshapes.isEmpty)
+            }
+        }
+
+        @Test("Another window's modal session starts no drag; the window's own does")
+        func modalSession() async throws {
+            let router = ViewportDragRouter.shared
+            let real = router.modalWindow
+            defer { router.modalWindow = real }
+            for ownSession in [false, true] {
+                let (stage, _) = try await areaStage(tool: .rectangle)
+                defer { stage.close() }
+                let other = NSWindow()
+                other.isReleasedWhenClosed = false
+                let modal = ownSession ? stage.window : other
+                router.modalWindow = { modal }
+
+                try stage.drag(from: CGPoint(x: 2, y: 2), to: CGPoint(x: 398, y: 298))
+
+                #expect(stage.context.selection.subshapes.isEmpty != ownSession)
+            }
+        }
+
+        @Test("A Metal view that is not a viewport neither takes a drag nor hides the viewport")
+        func otherMetalViews() async throws {
+            let stage = try await Stage { viewport, context, _ in
+                context.selectionMode = [.vertex]
+                let area = AreaSelectionController(context: context)
+                area.tool = .rectangle
+                return AnyView(
+                    viewport
+                        // Between the capture view and the viewport in subview order.
+                        .background(BareMetalView())
+                        .overlay(alignment: .topLeading) {
+                            BareMetalView().frame(width: 60, height: 60)
+                        }
+                        .attachAreaSelection(area))
+            }
+            defer { stage.close() }
+
+            try stage.drag(from: CGPoint(x: 30, y: 30), to: CGPoint(x: 390, y: 290))
+            #expect(stage.context.selection.subshapes.isEmpty)
+
+            try stage.drag(from: CGPoint(x: 2, y: 70), to: CGPoint(x: 398, y: 298))
+            #expect(!stage.context.selection.subshapes.isEmpty)
+        }
+
+        @Test("With a select tool, a drag selects whatever modifier keys are held")
+        func modifierKeys() async throws {
+            let (stage, _) = try await areaStage(tool: .rectangle)
+            defer { stage.close() }
+            let camera = stage.viewport.cameraState
+            for modifiers: NSEvent.ModifierFlags in [.shift, .option, .command, .control] {
+                stage.modifiers = modifiers
+
+                try stage.drag(from: CGPoint(x: 2, y: 2), to: CGPoint(x: 398, y: 298))
+
+                #expect(!stage.context.selection.subshapes.isEmpty)
+                #expect(stage.viewport.cameraState.rotation == camera.rotation)
+                stage.context.clearSelection()
             }
         }
 
