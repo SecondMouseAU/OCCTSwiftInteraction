@@ -17,7 +17,7 @@ other two targets (`OCCTSwiftTools`, `OCCTSwiftAIS`) and on `OCCTSwift`, `OCCTSw
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/SecondMouseAU/OCCTSwiftInteraction.git", from: "3.2.1"),
+    .package(url: "https://github.com/SecondMouseAU/OCCTSwiftInteraction.git", from: "3.2.2"),
 ],
 targets: [
     .target(

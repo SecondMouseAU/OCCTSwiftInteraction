@@ -4,7 +4,7 @@ title: OCCTSwiftInteraction
 resource: https://github.com/SecondMouseAU/OCCTSwiftInteraction
 tags: [cad, occt, bridge, viewport, selection, picking, identity, swift, kernel]
 description: Identity, selection and the assembled CAD viewport service. One package vending three targets (OCCTSwiftTools, OCCTSwiftAIS, OCCTSwiftCADKit), merged from three repositories so the layers version and release together.
-timestamp: 2026-12-15
+timestamp: 2026-12-22
 ---
 
 # OCCTSwiftInteraction
@@ -21,7 +21,7 @@ timestamp: 2026-12-15
   [OCCTSwift](https://github.com/SecondMouseAU/OCCTSwift) (B-Rep kernel),
   [OCCTSwiftViewport](https://github.com/SecondMouseAU/OCCTSwiftViewport) (Metal renderer and
   `ViewportBody`, >= v1.2.0), and
-  [OCCTSwiftIO](https://github.com/SecondMouseAU/OCCTSwiftIO) (headless file I/O). Stable 3.2.1
+  [OCCTSwiftIO](https://github.com/SecondMouseAU/OCCTSwiftIO) (headless file I/O). Stable 3.2.2
   declares OCCTSwift >= v4.0.1 (3.0.0 declared >= v4.0.0; the kernel downloads of earlier releases
   were deleted, SecondMouseAU/OCCTSwift#3577) with OCCTSwiftIO >= v2.0.0; the 2.0.0 line takes
   OCCTSwift >= v3.0.0 and OCCTSwiftIO >= v1.8.0. `Package.swift` has the requirements.
@@ -69,7 +69,7 @@ See [`references/`](references/index.md).
 - Versions: `0.1.0` and `0.2.0`, then a stable line starting at `2.0.0` rather than `1.0.0`
   ([#13](https://github.com/SecondMouseAU/OCCTSwiftInteraction/issues/13)), because the pre-merge
   repositories had already used the `v1.x` numbers. The repo's `CLAUDE.md` has the rules for those
-  inherited version numbers and tags. `3.2.1` is the current stable release, on a
+  inherited version numbers and tags. `3.2.2` is the current stable release, on a
   line that is a major because OCCTSwift 4.0.0 changed the GD&T types `CADLoadResult` exposes (OCCTSwift#996).
   The picking consolidation (ecosystem#43) that once gated `1.0.0` is complete. The three old
   version lines do not continue here.

@@ -12,6 +12,10 @@ before upgrading. Earlier history is in the pre-merge `OCCTSwiftCADKit` reposito
 
 ## Unreleased
 
+## 3.2.2 (2026-12-22)
+
+No API or behaviour change in this target. The requirements are those of 3.1.0.
+
 ## 3.2.1 (2026-12-15)
 
 **Patch release, with no source break.** One fix, in the activating-click guard (#99). The requirements are those of 3.1.0.
