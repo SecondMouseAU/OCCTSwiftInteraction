@@ -4,7 +4,7 @@ title: OCCTSwiftInteraction
 resource: https://github.com/SecondMouseAU/OCCTSwiftInteraction
 tags: [cad, occt, bridge, viewport, selection, picking, identity, swift, kernel]
 description: Identity, selection and the assembled CAD viewport service. One package vending three targets (OCCTSwiftTools, OCCTSwiftAIS, OCCTSwiftCADKit), merged from three repositories so the layers version and release together.
-timestamp: 2026-12-22
+timestamp: 2026-12-23
 ---
 
 # OCCTSwiftInteraction

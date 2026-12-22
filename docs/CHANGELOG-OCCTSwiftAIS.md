@@ -9,7 +9,7 @@ Most recent first. Breaking changes and deprecations documented here.
 
 ## Unreleased
 
-## 3.2.2 (2026-12-22)
+## 3.2.2 (2026-12-23)
 
 **Patch release, with no source break.** One fix, to drags on macOS (#102). The requirements are those of 3.1.0.
 

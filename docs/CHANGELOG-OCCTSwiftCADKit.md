@@ -12,7 +12,7 @@ before upgrading. Earlier history is in the pre-merge `OCCTSwiftCADKit` reposito
 
 ## Unreleased
 
-## 3.2.2 (2026-12-22)
+## 3.2.2 (2026-12-23)
 
 No API or behaviour change in this target. The requirements are those of 3.1.0.
 
