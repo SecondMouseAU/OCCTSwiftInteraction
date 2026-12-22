@@ -4,6 +4,10 @@ Most recent first. The pre-merge repository was free to break before v1.0.0 and 
 
 ## Unreleased
 
+## 3.2.2 (2026-12-23)
+
+No API or behaviour change in this target. The requirements are those of 3.1.0.
+
 ## 3.2.1 (2026-12-15)
 
 No API or behaviour change in this target. The requirements are those of 3.1.0.

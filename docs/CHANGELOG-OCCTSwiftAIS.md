@@ -9,6 +9,27 @@ Most recent first. Breaking changes and deprecations documented here.
 
 ## Unreleased
 
+## 3.2.2 (2026-12-23)
+
+**Patch release, with no source break.** One fix, to drags on macOS (#102). The requirements are those of 3.1.0.
+
+### Fixed
+
+- **macOS: a drag under `.attachAreaSelection(_:)` or `.attachManipulator(_:)` no longer orbits the camera (#102).**
+  The viewport orbits from its own mouse events, which a SwiftUI gesture laid over it does not
+  hold back. So a rectangle or lasso drag turned the view under the shape it was drawing and could
+  select nothing, and a handle drag turned the camera while it moved the part. Both modifiers now
+  take their drag from AppKit's mouse events and keep it from the viewport. The viewport still gets
+  the press, and the release of a click (a press that moves under 3 pt), so picking works as
+  before. With a select tool on, every left drag on the viewport selects, whatever modifier keys
+  are held; scroll, pinch and rotate still reach the viewport. No API change, and iOS is unchanged.
+  With OCCTSwiftViewport 1.3.8 the viewport picks at the press
+  ([OCCTSwiftViewport#313](https://github.com/SecondMouseAU/OCCTSwiftViewport/issues/313), which
+  was not in a Viewport release when this was cut), so with picking on, an `.add`, `.remove` or
+  `.xor` drag that starts on something selectable first replaces the selection with it. `.replace`,
+  the default, is unaffected. This was checked with constructed mouse events in automated tests,
+  not with a real mouse or trackpad.
+
 ## 3.2.1 (2026-12-15)
 
 No API or behaviour change in this target. The requirements are those of 3.1.0.
