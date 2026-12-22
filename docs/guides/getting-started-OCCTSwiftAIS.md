@@ -241,8 +241,9 @@ renders three torus rings (X / Y / Z) at the target's centroid.
 
 ### SwiftUI integration
 
-`.attachManipulator(_:)` wraps `MetalViewportView` with a `.highPriorityGesture(DragGesture)` that
-hit-tests the widget on touch-down:
+`.attachManipulator(_:)` wraps `MetalViewportView` with drag handling that hit-tests the widget on
+touch-down (a `.highPriorityGesture(DragGesture)` on iOS; AppKit's mouse events on macOS, see
+[The drag on macOS](../reference/AreaSelection.md#the-drag-on-macos)):
 
 ```swift
 var body: some View {
@@ -257,9 +258,8 @@ var body: some View {
 }
 ```
 
-Drags on a handle drive the widget; drags off any handle forward to `viewport.handleOrbit(translation:)`
-so the camera responds normally. The widget must already be `install(in:)`-ed — the modifier reads
-`widget.context` to find the viewport.
+Drags on a handle drive the widget; drags off any handle move the camera as usual. The widget must
+already be `install(in:)`-ed: the modifier reads `widget.context` to find the viewport.
 
 If you want full manual control (e.g. a custom gesture stack), use the widget API directly:
 

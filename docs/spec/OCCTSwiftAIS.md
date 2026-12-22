@@ -329,6 +329,8 @@ What shipped: for every candidate sub-shape (enumerated via `FaceIdentityTable` 
 
 Gesture disambiguation (rectangle/lasso drag vs. camera orbit) follows the exact pattern `ManipulatorGestureCoordinator` already established for gizmo dragging: a `.highPriorityGesture(DragGesture)` wrapper that, when not actively marqueeing (`AreaSelectionTool.navigate`), manually forwards to `ViewportController.handleOrbit(translation:)` / `endOrbit(velocity:)` — there is no viewport-side "suppress camera" flag to flip instead. The rubber-band/lasso overlay is a plain SwiftUI `Shape` composited via `.overlay(...)` *outside* `MetalViewportView` (it has no content-injection point of its own), the same way `attachManipulator(_:)` stacks its gesture layer.
 
+Since OCCTSwiftInteraction#102 that describes iOS only. On macOS the viewport orbits from AppKit's mouse events, which no SwiftUI gesture's priority reaches, so both modifiers take their drag from those events: see [The drag on macOS](../reference/AreaSelection.md#the-drag-on-macos).
+
 ### Manipulator widget
 
 Three orthogonal axes + (later) screen-space rotation handles. Implementation:
